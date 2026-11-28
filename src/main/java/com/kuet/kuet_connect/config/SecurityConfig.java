@@ -2,19 +2,21 @@ package com.kuet.kuet_connect.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                // Public endpoints accessible by unauthenticated Guests
+                // 1. Public endpoints accessible by unauthenticated Guests
                 .requestMatchers(
                     "/",
                     "/home",
@@ -22,15 +24,30 @@ public class SecurityConfig {
                     "/register/**",
                     "/alumni/directory/**",
                     "/alumni/profile/view/**",
+                    "/access-denied",
                     "/css/**",
                     "/js/**",
                     "/images/**",
                     "/webjars/**"
                 ).permitAll()
-                // Admin-only endpoints
+
+                // 2. Student-authorized endpoints
+                .requestMatchers("/student/**").hasRole("STUDENT")
+
+                // 3. Alumni-authorized endpoints (Method security guards exclusive verified pages)
+                .requestMatchers("/alumni/profile/edit", "/alumni/verify/**", "/alumni/exclusive/**").hasRole("ALUMNI")
+
+                // 4. Admin-authorized endpoints
                 .requestMatchers("/admin/**").hasRole("ADMIN")
-                // All other endpoints require authentication
+
+                // 5. Authenticated profile endpoints
+                .requestMatchers("/profile/**").authenticated()
+
+                // 6. Any other request requires authentication
                 .anyRequest().authenticated()
+            )
+            .exceptionHandling(ex -> ex
+                .accessDeniedPage("/access-denied")
             )
             .formLogin(form -> form
                 .loginPage("/login")

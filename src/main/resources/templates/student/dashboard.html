@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: header('Student Dashboard')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container py-5">
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <div class="d-flex align-items-center">
+            <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center me-3" style="width: 64px; height: 64px; font-size: 1.8rem;">
+                <i class="bi bi-mortarboard-fill"></i>
+            </div>
+            <div>
+                <h3 class="fw-bold mb-0">Student Portal</h3>
+                <p class="text-muted mb-0">
+                    Welcome, <span class="fw-semibold text-dark" th:text="${student != null ? student.fullName : #authentication.name}">Student Name</span>
+                    <span th:if="${student != null and student.studentId != null}"> (Roll: <span th:text="${student.studentId}">1807001</span> - <span th:text="${student.department}">CSE</span>)</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
+                <h5 class="fw-bold text-primary mb-3"><i class="bi bi-people me-2"></i>Connect with Alumni</h5>
+                <p class="text-muted">Browse verified KUET alumni working in leading engineering and software companies globally.</p>
+                <div>
+                    <a th:href="@{/alumni/directory}" class="btn btn-outline-primary rounded-pill btn-sm">Explore Alumni Directory</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
+                <h5 class="fw-bold text-success mb-3"><i class="bi bi-person-lines-fill me-2"></i>My Student Profile</h5>
+                <p class="text-muted">Review your enrolled department, roll number, and personal contact details.</p>
+                <div>
+                    <a th:href="@{/profile}" class="btn btn-outline-success rounded-pill btn-sm">View Profile</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
