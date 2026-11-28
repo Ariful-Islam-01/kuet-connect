@@ -1,40 +1,37 @@
 package com.kuet.kuet_connect.controller;
 
 import com.kuet.kuet_connect.entity.AlumniVerificationRequest;
-import com.kuet.kuet_connect.entity.User;
 import com.kuet.kuet_connect.entity.enums.VerificationStatus;
-import com.kuet.kuet_connect.repository.AlumniVerificationRequestRepository;
 import com.kuet.kuet_connect.repository.UserRepository;
 import com.kuet.kuet_connect.security.CustomUserDetails;
+import com.kuet.kuet_connect.service.AlumniVerificationService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-
-import java.time.LocalDateTime;
-import java.util.List;
+import org.springframework.web.bind.annotation.*;
 
 @Controller
 @RequestMapping("/admin")
+@PreAuthorize("hasRole('ADMIN')")
 public class AdminController {
 
     private final UserRepository userRepository;
-    private final AlumniVerificationRequestRepository verificationRequestRepository;
+    private final AlumniVerificationService verificationService;
 
     public AdminController(UserRepository userRepository,
-                           AlumniVerificationRequestRepository verificationRequestRepository) {
+                           AlumniVerificationService verificationService) {
         this.userRepository = userRepository;
-        this.verificationRequestRepository = verificationRequestRepository;
+        this.verificationService = verificationService;
     }
 
     @GetMapping("/dashboard")
     public String dashboard(Model model) {
         long totalUsers = userRepository.count();
-        long pendingVerifications = verificationRequestRepository.findByStatusOrderBySubmittedAtDesc(VerificationStatus.PENDING).size();
+        long pendingVerifications = verificationService.getPendingRequests().size();
 
         model.addAttribute("totalUsers", totalUsers);
         model.addAttribute("pendingVerifications", pendingVerifications);
@@ -42,44 +39,34 @@ public class AdminController {
     }
 
     @GetMapping("/verifications")
-    public String verificationList(Model model) {
-        List<AlumniVerificationRequest> pending = verificationRequestRepository.findByStatusOrderBySubmittedAtDesc(VerificationStatus.PENDING);
-        model.addAttribute("requests", pending);
+    public String verificationList(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            Model model) {
+
+        Pageable pageable = PageRequest.of(page, size);
+        Page<AlumniVerificationRequest> requestPage = verificationService.getPendingRequests(pageable);
+
+        model.addAttribute("requestPage", requestPage);
+        model.addAttribute("requests", requestPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", requestPage.getTotalPages());
         return "admin/verifications";
     }
 
     @PostMapping("/verifications/{id}/approve")
     public String approveVerification(@PathVariable Long id, @AuthenticationPrincipal CustomUserDetails adminDetails) {
-        verificationRequestRepository.findById(id).ifPresent(req -> {
-            req.setStatus(VerificationStatus.APPROVED);
-            req.setReviewedAt(LocalDateTime.now());
-            if (adminDetails != null) {
-                req.setReviewedBy(adminDetails.getUser());
-            }
-            if (req.getUser().getAlumniProfile() != null) {
-                req.getUser().getAlumniProfile().setVerified(true);
-            }
-            verificationRequestRepository.save(req);
-        });
+        Long adminId = adminDetails != null ? adminDetails.getId() : 1L;
+        verificationService.approveRequest(id, adminId);
         return "redirect:/admin/verifications?approved=true";
     }
 
     @PostMapping("/verifications/{id}/reject")
     public String rejectVerification(@PathVariable Long id,
-                                     @RequestParam(required = false, defaultValue = "Documents do not match institutional records.") String reason,
+                                     @RequestParam(required = false) String reason,
                                      @AuthenticationPrincipal CustomUserDetails adminDetails) {
-        verificationRequestRepository.findById(id).ifPresent(req -> {
-            req.setStatus(VerificationStatus.REJECTED);
-            req.setRejectionReason(reason);
-            req.setReviewedAt(LocalDateTime.now());
-            if (adminDetails != null) {
-                req.setReviewedBy(adminDetails.getUser());
-            }
-            if (req.getUser().getAlumniProfile() != null) {
-                req.getUser().getAlumniProfile().setVerified(false);
-            }
-            verificationRequestRepository.save(req);
-        });
+        Long adminId = adminDetails != null ? adminDetails.getId() : 1L;
+        verificationService.rejectRequest(id, reason, adminId);
         return "redirect:/admin/verifications?rejected=true";
     }
 }

@@ -24,6 +24,9 @@ public class SecurityConfig {
                     "/register/**",
                     "/alumni/directory/**",
                     "/alumni/profile/view/**",
+                    "/api/alumni",
+                    "/api/alumni/{id}",
+                    "/api/alumni/departments",
                     "/access-denied",
                     "/css/**",
                     "/js/**",
@@ -34,8 +37,14 @@ public class SecurityConfig {
                 // 2. Student-authorized endpoints
                 .requestMatchers("/student/**").hasRole("STUDENT")
 
-                // 3. Alumni-authorized endpoints (Method security guards exclusive verified pages)
-                .requestMatchers("/alumni/profile/edit", "/alumni/verify/**", "/alumni/exclusive/**").hasRole("ALUMNI")
+                // 3. Alumni-authorized endpoints (Protected alumni features restricted to verified alumni via method security)
+                .requestMatchers(
+                    "/alumni/profile",
+                    "/alumni/profile/edit",
+                    "/alumni/verify/**",
+                    "/alumni/exclusive/**",
+                    "/api/alumni/verification-status"
+                ).hasRole("ALUMNI")
 
                 // 4. Admin-authorized endpoints
                 .requestMatchers("/admin/**").hasRole("ADMIN")

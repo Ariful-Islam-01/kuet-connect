@@ -6,17 +6,16 @@ import com.kuet.kuet_connect.entity.AlumniVerificationRequest;
 import com.kuet.kuet_connect.security.CustomUserDetails;
 import com.kuet.kuet_connect.service.AlumniProfileService;
 import com.kuet.kuet_connect.service.AlumniVerificationService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
 
 @Controller
+@RequestMapping("/alumni")
 public class AlumniProfileController {
 
     private final AlumniProfileService alumniProfileService;
@@ -28,7 +27,22 @@ public class AlumniProfileController {
         this.verificationService = verificationService;
     }
 
-    @GetMapping("/alumni/profile/edit")
+    @GetMapping("/profile")
+    @PreAuthorize("hasRole('ALUMNI')")
+    public String viewOwnProfile(@AuthenticationPrincipal CustomUserDetails userDetails, Model model) {
+        if (userDetails == null) {
+            return "redirect:/login";
+        }
+        AlumniProfile profile = alumniProfileService.getProfileByUserId(userDetails.getId());
+        if (profile == null) {
+            return "redirect:/alumni/profile/edit";
+        }
+        model.addAttribute("profile", profile);
+        return "alumni/profile-view";
+    }
+
+    @GetMapping("/profile/edit")
+    @PreAuthorize("hasRole('ALUMNI')")
     public String editProfilePage(@AuthenticationPrincipal CustomUserDetails userDetails, Model model) {
         if (userDetails == null) {
             return "redirect:/login";
@@ -54,14 +68,15 @@ public class AlumniProfileController {
 
         model.addAttribute("profileDto", dto);
         model.addAttribute("profile", profile);
+        model.addAttribute("departments", alumniProfileService.getAvailableDepartments());
         return "alumni/profile-edit";
     }
 
-    @PostMapping("/alumni/profile/edit")
+    @PostMapping("/profile/edit")
+    @PreAuthorize("hasRole('ALUMNI')")
     public String saveProfile(
             @AuthenticationPrincipal CustomUserDetails userDetails,
-            @ModelAttribute("profileDto") AlumniProfileUpdateDto dto,
-            Model model) {
+            @ModelAttribute("profileDto") AlumniProfileUpdateDto dto) {
 
         if (userDetails == null) {
             return "redirect:/login";
@@ -71,7 +86,8 @@ public class AlumniProfileController {
         return "redirect:/alumni/profile/edit?success=true";
     }
 
-    @GetMapping("/alumni/verify")
+    @GetMapping("/verify")
+    @PreAuthorize("hasRole('ALUMNI')")
     public String verificationPage(@AuthenticationPrincipal CustomUserDetails userDetails, Model model) {
         if (userDetails == null) {
             return "redirect:/login";
@@ -84,7 +100,8 @@ public class AlumniProfileController {
         return "alumni/verify";
     }
 
-    @PostMapping("/alumni/verify")
+    @PostMapping("/verify")
+    @PreAuthorize("hasRole('ALUMNI')")
     public String submitVerification(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestParam("studentId") String studentId,
