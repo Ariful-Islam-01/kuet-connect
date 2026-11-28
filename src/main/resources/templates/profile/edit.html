@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: header('Edit Profile')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="fw-bold mb-0">Update Profile</h3>
+                    <a th:href="@{/profile}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Profile</a>
+                </div>
+
+                <form th:action="@{/profile/edit}" th:object="${profileUpdate}" method="post">
+                    <div class="mb-3">
+                        <label for="fullName" class="form-label fw-semibold">Full Name *</label>
+                        <input type="text" class="form-control" th:field="*{fullName}" id="fullName" required>
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold text-muted">Email (Immutable)</label>
+                            <input type="text" class="form-control bg-light" th:value="${profile.email}" disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold text-muted">Student ID (Immutable)</label>
+                            <input type="text" class="form-control bg-light" th:value="${profile.studentId}" disabled>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="phoneNumber" class="form-label fw-semibold">Phone Number</label>
+                            <input type="text" class="form-control" th:field="*{phoneNumber}" id="phoneNumber" placeholder="+8801XXXXXXXXX">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="location" class="form-label fw-semibold">Location / City</label>
+                            <input type="text" class="form-control" th:field="*{location}" id="location" placeholder="e.g. Khulna, Bangladesh">
+                        </div>
+                    </div>
+
+                    <!-- Alumni Specific Fields -->
+                    <div th:if="${profile.alumni}">
+                        <h5 class="fw-bold text-primary mt-4 mb-3">Career & Social Links</h5>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="currentDesignation" class="form-label fw-semibold">Designation</label>
+                                <input type="text" class="form-control" th:field="*{currentDesignation}" id="currentDesignation">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="currentCompany" class="form-label fw-semibold">Company</label>
+                                <input type="text" class="form-control" th:field="*{currentCompany}" id="currentCompany">
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="linkedinUrl" class="form-label fw-semibold">LinkedIn Profile URL</label>
+                                <input type="url" class="form-control" th:field="*{linkedinUrl}" id="linkedinUrl" placeholder="https://linkedin.com/in/...">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="githubUrl" class="form-label fw-semibold">GitHub Profile URL</label>
+                                <input type="url" class="form-control" th:field="*{githubUrl}" id="githubUrl" placeholder="https://github.com/...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="bio" class="form-label fw-semibold">Bio / Summary</label>
+                        <textarea class="form-control" rows="3" th:field="*{bio}" id="bio" placeholder="Write a brief description..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-kuet px-4 py-2 fw-semibold rounded-3">Save Changes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
