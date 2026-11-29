@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: header(${isEdit} ? 'Edit Job Posting' : 'Post a New Job')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="fw-bold mb-0" th:text="${isEdit} ? 'Edit Job Posting' : 'Post a New Job'">Post a New Job</h3>
+                    <a th:href="${isEdit} ? @{/jobs/{id}(id=${jobId})} : @{/jobs}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-arrow-left me-1"></i>Cancel
+                    </a>
+                </div>
+
+                <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle me-1"></i><span th:text="${errorMessage}">Error</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <form th:action="${isEdit} ? @{/jobs/{id}/edit(id=${jobId})} : @{/jobs}"
+                      th:object="${jobDto}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Job Title <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" th:field="*{title}" placeholder="e.g. Junior Software Engineer">
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Company Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" th:field="*{companyName}" placeholder="e.g. Brain Station 23">
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('companyName')}" th:errors="*{companyName}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Location <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" th:field="*{location}" placeholder="e.g. Dhaka, Bangladesh">
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('location')}" th:errors="*{location}"></div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Employment Type <span class="text-danger">*</span></label>
+                            <select class="form-select" th:field="*{employmentType}">
+                                <option value="">Select type...</option>
+                                <option th:each="type : ${employmentTypes}"
+                                        th:value="${type}"
+                                        th:text="${type.displayName}">Full-time</option>
+                            </select>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('employmentType')}" th:errors="*{employmentType}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Application Deadline <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" th:field="*{applicationDeadline}">
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('applicationDeadline')}" th:errors="*{applicationDeadline}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Salary Info (Optional)</label>
+                            <input type="text" class="form-control" th:field="*{salaryInfo}" placeholder="e.g. 50,000 - 70,000 BDT">
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('salaryInfo')}" th:errors="*{salaryInfo}"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Job Description <span class="text-danger">*</span></label>
+                        <textarea class="form-control" rows="6" th:field="*{description}"
+                                  placeholder="Describe responsibilities, required skills, and qualifications..."></textarea>
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="submit" class="btn btn-kuet px-4">
+                            <i class="bi bi-check-circle me-1"></i>
+                            <span th:text="${isEdit} ? 'Save Changes' : 'Publish Job'">Publish Job</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
+

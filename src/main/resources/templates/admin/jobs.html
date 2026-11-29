@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: header('Admin Job Management')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-shield-check text-primary me-2"></i>Job Postings Management</h2>
+            <p class="text-muted mb-0">Administrator overview of all alumni job postings</p>
+        </div>
+        <a th:href="@{/admin/dashboard}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+        </a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-1"></i><span th:text="${successMessage}">Success</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <form th:action="@{/admin/jobs}" method="get" class="row g-3 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold text-muted">Keyword</label>
+                <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Search title or company...">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    <option th:each="st : ${statuses}"
+                            th:value="${st}"
+                            th:text="${st}"
+                            th:selected="${selectedStatus == st}">OPEN</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-kuet btn-sm px-4">Filter</button>
+                <a th:href="@{/admin/jobs}" class="btn btn-outline-secondary btn-sm px-3">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+        <div class="table-responsive" th:if="${jobs != null and !jobs.empty}">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Title</th>
+                        <th>Company</th>
+                        <th>Posted By</th>
+                        <th>Deadline</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="job : ${jobs}">
+                        <td>
+                            <a th:href="@{/jobs/{id}(id=${job.id})}" class="fw-bold text-decoration-none" th:text="${job.title}">Title</a>
+                        </td>
+                        <td th:text="${job.companyName}">Company</td>
+                        <td th:text="${job.postedByName}">Alumni</td>
+                        <td th:text="${job.applicationDeadline}">2026-12-31</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${job.status.name() == 'OPEN'} ? 'bg-success' : 'bg-secondary'"
+                                  th:text="${job.status}">OPEN</span>
+                        </td>
+                        <td class="text-end">
+                            <a th:href="@{/jobs/{id}/edit(id=${job.id})}" class="btn btn-sm btn-outline-primary me-1">Edit</a>
+                            <form th:if="${job.status.name() == 'OPEN'}" th:action="@{/admin/jobs/{id}/close(id=${job.id})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-warning me-1">Close</button>
+                            </form>
+                            <form th:action="@{/admin/jobs/{id}/delete(id=${job.id})}" method="post" class="d-inline"
+                                  onsubmit="return confirm('Permanently delete this job posting?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="text-center py-5 text-muted" th:if="${jobs == null or jobs.empty}">
+            <i class="bi bi-briefcase fs-1 mb-2"></i>
+            <h5 class="fw-bold text-dark">No Job Postings Found</h5>
+        </div>
+
+        <nav class="mt-4" th:if="${totalPages != null and totalPages > 1}">
+            <ul class="pagination justify-content-center mb-0">
+                <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                    <a class="page-link" th:href="@{/admin/jobs(keyword=${keyword},status=${selectedStatus},page=${currentPage - 1})}">Previous</a>
+                </li>
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                    th:classappend="${i == currentPage} ? 'active'">
+                    <a class="page-link" th:text="${i + 1}" th:href="@{/admin/jobs(keyword=${keyword},status=${selectedStatus},page=${i})}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                    <a class="page-link" th:href="@{/admin/jobs(keyword=${keyword},status=${selectedStatus},page=${currentPage + 1})}">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
+

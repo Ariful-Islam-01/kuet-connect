@@ -2,6 +2,7 @@ package com.kuet.kuet_connect.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -33,6 +34,13 @@ public class SecurityConfig {
                     "/images/**",
                     "/webjars/**"
                 ).permitAll()
+
+                // 1b. Protected job routes (must precede public /jobs/{id} and /api/jobs/{id})
+                .requestMatchers("/jobs/new", "/jobs/my-posts", "/api/jobs/my-posts").hasRole("ALUMNI")
+                .requestMatchers("/jobs/*/edit").hasAnyRole("ALUMNI", "ADMIN")
+
+                // 1c. Public guest job browsing
+                .requestMatchers(HttpMethod.GET, "/jobs", "/jobs/{id}", "/api/jobs", "/api/jobs/{id}").permitAll()
 
                 // 2. Student-authorized endpoints
                 .requestMatchers("/student/**").hasRole("STUDENT")
