@@ -7,6 +7,7 @@ import com.kuet.kuet_connect.entity.User;
 import com.kuet.kuet_connect.entity.enums.EmploymentType;
 import com.kuet.kuet_connect.entity.enums.JobStatus;
 import com.kuet.kuet_connect.exception.BadRequestException;
+import com.kuet.kuet_connect.repository.JobApplicationRepository;
 import com.kuet.kuet_connect.repository.JobRepository;
 import com.kuet.kuet_connect.repository.UserRepository;
 import com.kuet.kuet_connect.security.SecurityUtils;
@@ -33,6 +34,9 @@ class JobServiceTest {
 
     @Mock
     private JobRepository jobRepository;
+
+    @Mock
+    private JobApplicationRepository jobApplicationRepository;
 
     @Mock
     private UserRepository userRepository;
@@ -194,15 +198,29 @@ class JobServiceTest {
     }
 
     @Test
-    @DisplayName("Job owner can delete their job posting")
+    @DisplayName("Job owner can delete their job posting when it has no applications")
     void ownerCanDeleteJob() {
         when(jobRepository.findById(100L)).thenReturn(Optional.of(existingJob));
         when(securityUtils.getCurrentUserId()).thenReturn(Optional.of(10L));
         when(securityUtils.hasRole("ADMIN")).thenReturn(false);
+        when(jobApplicationRepository.existsByJobId(100L)).thenReturn(false);
 
         jobService.deleteJob(100L);
 
         verify(jobRepository).delete(existingJob);
+        verify(jobRepository).flush();
+    }
+
+    @Test
+    @DisplayName("Job with existing applications cannot be deleted")
+    void jobWithApplicationsCannotBeDeleted() {
+        when(jobRepository.findById(100L)).thenReturn(Optional.of(existingJob));
+        when(securityUtils.getCurrentUserId()).thenReturn(Optional.of(10L));
+        when(securityUtils.hasRole("ADMIN")).thenReturn(false);
+        when(jobApplicationRepository.existsByJobId(100L)).thenReturn(true);
+
+        assertThrows(BadRequestException.class, () -> jobService.deleteJob(100L));
+        verify(jobRepository, never()).delete(any(Job.class));
     }
 }
 

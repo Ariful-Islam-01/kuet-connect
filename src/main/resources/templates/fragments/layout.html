@@ -83,6 +83,9 @@
                         <li>
                             <a class="dropdown-item" th:href="@{/profile}"><i class="bi bi-person me-2"></i>My Profile</a>
                         </li>
+                        <li sec:authorize="hasRole('STUDENT')">
+                            <a class="dropdown-item" th:href="@{/applications/my}"><i class="bi bi-file-earmark-check me-2"></i>My Applications</a>
+                        </li>
                         <li sec:authorize="hasRole('ALUMNI')">
                             <a class="dropdown-item" th:href="@{/alumni/profile/edit}"><i class="bi bi-pencil-square me-2"></i>Edit Alumni Profile</a>
                         </li>

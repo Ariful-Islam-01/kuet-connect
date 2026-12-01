@@ -3,6 +3,7 @@ package com.kuet.kuet_connect.controller;
 import com.kuet.kuet_connect.dto.JobResponseDto;
 import com.kuet.kuet_connect.dto.JobSearchFilterDto;
 import com.kuet.kuet_connect.entity.enums.JobStatus;
+import com.kuet.kuet_connect.exception.BadRequestException;
 import com.kuet.kuet_connect.service.JobService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -64,8 +65,12 @@ public class AdminJobController {
 
     @PostMapping("/{id}/delete")
     public String deleteJob(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        jobService.deleteJob(id);
-        redirectAttributes.addFlashAttribute("successMessage", "Job posting deleted by administrator.");
+        try {
+            jobService.deleteJob(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Job posting deleted by administrator.");
+        } catch (BadRequestException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
         return "redirect:/admin/jobs";
     }
 }

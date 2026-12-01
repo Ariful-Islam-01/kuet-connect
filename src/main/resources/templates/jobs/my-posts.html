@@ -43,6 +43,7 @@
                                   th:text="${job.status}">OPEN</span>
                         </td>
                         <td class="text-end">
+                            <a th:href="@{/jobs/{id}/applications(id=${job.id})}" class="btn btn-sm btn-outline-info me-1">Applications</a>
                             <a th:href="@{/jobs/{id}/edit(id=${job.id})}" class="btn btn-sm btn-outline-primary me-1">Edit</a>
                             <form th:if="${job.status.name() == 'OPEN'}" th:action="@{/jobs/{id}/close(id=${job.id})}" method="post" class="d-inline">
                                 <button type="submit" class="btn btn-sm btn-outline-warning me-1">Close</button>

@@ -8,11 +8,13 @@ import com.kuet.kuet_connect.entity.User;
 import com.kuet.kuet_connect.entity.enums.JobStatus;
 import com.kuet.kuet_connect.exception.BadRequestException;
 import com.kuet.kuet_connect.exception.ResourceNotFoundException;
+import com.kuet.kuet_connect.repository.JobApplicationRepository;
 import com.kuet.kuet_connect.repository.JobRepository;
 import com.kuet.kuet_connect.repository.UserRepository;
 import com.kuet.kuet_connect.security.SecurityUtils;
 import com.kuet.kuet_connect.service.JobService;
 import com.kuet.kuet_connect.service.strategy.JobSearchStrategyContext;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -26,15 +28,18 @@ import java.time.LocalDate;
 public class JobServiceImpl implements JobService {
 
     private final JobRepository jobRepository;
+    private final JobApplicationRepository jobApplicationRepository;
     private final UserRepository userRepository;
     private final SecurityUtils securityUtils;
     private final JobSearchStrategyContext strategyContext;
 
     public JobServiceImpl(JobRepository jobRepository,
+                          JobApplicationRepository jobApplicationRepository,
                           UserRepository userRepository,
                           SecurityUtils securityUtils,
                           JobSearchStrategyContext strategyContext) {
         this.jobRepository = jobRepository;
+        this.jobApplicationRepository = jobApplicationRepository;
         this.userRepository = userRepository;
         this.securityUtils = securityUtils;
         this.strategyContext = strategyContext;
@@ -137,7 +142,16 @@ public class JobServiceImpl implements JobService {
         Job job = findJobOrThrow(id);
         verifyOwnerOrAdmin(job);
 
-        jobRepository.delete(job);
+        if (jobApplicationRepository.existsByJobId(id)) {
+            throw new BadRequestException("Cannot delete a job that already has applications. Close the job instead.");
+        }
+
+        try {
+            jobRepository.delete(job);
+            jobRepository.flush();
+        } catch (DataIntegrityViolationException ex) {
+            throw new BadRequestException("Cannot delete a job that already has applications. Close the job instead.");
+        }
     }
 
     private Job findJobOrThrow(Long id) {

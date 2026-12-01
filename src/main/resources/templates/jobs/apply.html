@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: header('Apply for Job')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="mb-3">
+                <a th:href="@{/jobs/{id}(id=${job.id})}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i>Back to Job Details
+                </a>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h3 class="fw-bold mb-1">Apply for <span th:text="${job.title}">Software Engineer</span></h3>
+                <p class="text-muted small mb-4">
+                    <i class="bi bi-building me-1"></i><span th:text="${job.companyName}">Company</span>
+                    &middot;
+                    <i class="bi bi-geo-alt me-1"></i><span th:text="${job.location}">Location</span>
+                    &middot;
+                    Deadline: <strong th:text="${job.applicationDeadline}">2026-12-31</strong>
+                </p>
+
+                <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle me-1"></i><span th:text="${errorMessage}">Error</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <form id="jobApplyForm" th:action="@{/jobs/{jobId}/apply(jobId=${job.id})}"
+                      th:object="${applicationDto}" method="post" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Cover Letter <span class="text-danger">*</span></label>
+                        <textarea class="form-control" rows="6" th:field="*{coverLetter}"
+                                  placeholder="Explain why you are a strong fit for this role..."></textarea>
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('coverLetter')}" th:errors="*{coverLetter}"></div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="resumeInput" class="form-label fw-semibold">Resume (PDF only, max 2 MB) <span class="text-danger">*</span></label>
+                        <input id="resumeInput" type="file" name="resume" class="form-control" accept="application/pdf,.pdf" required>
+                        <div id="resumeClientError" class="text-danger small mt-1 d-none"></div>
+                        <small class="text-muted">Only valid <code>.pdf</code> files up to 2 MB are accepted.</small>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a th:href="@{/jobs/{id}(id=${job.id})}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-kuet px-4">
+                            <i class="bi bi-send me-1"></i>Submit Application
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/js/jobs.js}"></script>
+</body>
+</html>
+

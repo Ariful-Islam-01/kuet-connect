@@ -21,6 +21,11 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
 
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle me-1"></i><span th:text="${errorMessage}">Error</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
     <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
         <form th:action="@{/admin/jobs}" method="get" class="row g-3 align-items-end">
             <div class="col-md-6">
@@ -71,6 +76,7 @@
                                   th:text="${job.status}">OPEN</span>
                         </td>
                         <td class="text-end">
+                            <a th:href="@{/jobs/{id}/applications(id=${job.id})}" class="btn btn-sm btn-outline-info me-1">Applications</a>
                             <a th:href="@{/jobs/{id}/edit(id=${job.id})}" class="btn btn-sm btn-outline-primary me-1">Edit</a>
                             <form th:if="${job.status.name() == 'OPEN'}" th:action="@{/admin/jobs/{id}/close(id=${job.id})}" method="post" class="d-inline">
                                 <button type="submit" class="btn btn-sm btn-outline-warning me-1">Close</button>

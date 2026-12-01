@@ -35,9 +35,12 @@ public class SecurityConfig {
                     "/webjars/**"
                 ).permitAll()
 
-                // 1b. Protected job routes (must precede public /jobs/{id} and /api/jobs/{id})
+                // 1b. Protected job & application routes (must precede public /jobs/{id} and /api/jobs/{id})
                 .requestMatchers("/jobs/new", "/jobs/my-posts", "/api/jobs/my-posts").hasRole("ALUMNI")
                 .requestMatchers("/jobs/*/edit").hasAnyRole("ALUMNI", "ADMIN")
+                .requestMatchers("/jobs/*/apply", "/applications/my", "/api/applications/my").hasRole("STUDENT")
+                .requestMatchers(HttpMethod.POST, "/api/jobs/*/applications").hasRole("STUDENT")
+                .requestMatchers(HttpMethod.GET, "/jobs/*/applications", "/api/jobs/*/applications").hasAnyRole("ALUMNI", "ADMIN")
 
                 // 1c. Public guest job browsing
                 .requestMatchers(HttpMethod.GET, "/jobs", "/jobs/{id}", "/api/jobs", "/api/jobs/{id}").permitAll()

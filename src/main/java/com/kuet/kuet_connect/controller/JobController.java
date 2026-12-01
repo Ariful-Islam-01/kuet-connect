@@ -7,6 +7,7 @@ import com.kuet.kuet_connect.entity.enums.EmploymentType;
 import com.kuet.kuet_connect.entity.enums.JobStatus;
 import com.kuet.kuet_connect.exception.BadRequestException;
 import com.kuet.kuet_connect.security.SecurityUtils;
+import com.kuet.kuet_connect.service.JobApplicationService;
 import com.kuet.kuet_connect.service.JobService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -25,10 +26,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class JobController {
 
     private final JobService jobService;
+    private final JobApplicationService jobApplicationService;
     private final SecurityUtils securityUtils;
 
-    public JobController(JobService jobService, SecurityUtils securityUtils) {
+    public JobController(JobService jobService,
+                         JobApplicationService jobApplicationService,
+                         SecurityUtils securityUtils) {
         this.jobService = jobService;
+        this.jobApplicationService = jobApplicationService;
         this.securityUtils = securityUtils;
     }
 
@@ -76,6 +81,7 @@ public class JobController {
 
         model.addAttribute("job", job);
         model.addAttribute("canManage", canManage);
+        model.addAttribute("hasApplied", jobApplicationService.hasStudentApplied(id));
         return "jobs/detail";
     }
 
@@ -159,9 +165,14 @@ public class JobController {
     @PostMapping("/{id}/delete")
     @PreAuthorize("hasAnyRole('ALUMNI', 'ADMIN')")
     public String deleteJob(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        jobService.deleteJob(id);
-        redirectAttributes.addFlashAttribute("successMessage", "Job posting deleted successfully.");
-        return "redirect:/jobs";
+        try {
+            jobService.deleteJob(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Job posting deleted successfully.");
+            return "redirect:/jobs";
+        } catch (BadRequestException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            return "redirect:/jobs/" + id;
+        }
     }
 
     @GetMapping("/my-posts")
