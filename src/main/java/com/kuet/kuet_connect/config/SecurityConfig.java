@@ -54,6 +54,19 @@ public class SecurityConfig {
                 // 1e. Public guest event browsing
                 .requestMatchers(HttpMethod.GET, "/events", "/events/{id}", "/api/events", "/api/events/{id}").permitAll()
 
+                // 1f. Protected Knowledge Hub & Announcements routes
+                .requestMatchers("/knowledge/new", "/knowledge/my-posts", "/api/knowledge/my-posts").hasAnyRole("ALUMNI", "ADMIN")
+                .requestMatchers("/knowledge/*/edit", "/knowledge/*/publish", "/knowledge/*/unpublish", "/knowledge/*/delete").hasAnyRole("ALUMNI", "ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/knowledge").hasAnyRole("ALUMNI", "ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/knowledge/*").hasAnyRole("ALUMNI", "ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/knowledge/*/publish", "/api/knowledge/*/unpublish").hasAnyRole("ALUMNI", "ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/knowledge/*").hasAnyRole("ALUMNI", "ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/announcements").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/announcements/*/publish").hasRole("ADMIN")
+
+                // 1g. Public guest Knowledge Hub & Announcements browsing
+                .requestMatchers(HttpMethod.GET, "/knowledge", "/knowledge/{id}", "/announcements", "/announcements/{id}", "/api/knowledge", "/api/knowledge/{id}", "/api/announcements", "/api/announcements/{id}").permitAll()
+
                 // 2. Student-authorized endpoints
                 .requestMatchers("/student/**").hasRole("STUDENT")
 

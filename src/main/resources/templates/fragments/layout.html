@@ -53,6 +53,12 @@
                 <li class="nav-item">
                     <a class="nav-link" th:href="@{/events}"><i class="bi bi-calendar-event me-1"></i>Events</a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/knowledge}"><i class="bi bi-journal-richtext me-1"></i>Knowledge Hub</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/announcements}"><i class="bi bi-megaphone me-1"></i>Announcements</a>
+                </li>
                 <!-- Student Quick Link -->
                 <li class="nav-item" sec:authorize="hasRole('STUDENT')">
                     <a class="nav-link" th:href="@{/student/dashboard}"><i class="bi bi-speedometer2 me-1"></i>Student Portal</a>
@@ -101,6 +107,9 @@
                         <li sec:authorize="hasAnyRole('ALUMNI', 'ADMIN')">
                             <a class="dropdown-item" th:href="@{/events/my-events}"><i class="bi bi-calendar2-week me-2"></i>My Events</a>
                         </li>
+                        <li sec:authorize="hasAnyRole('ALUMNI', 'ADMIN')">
+                            <a class="dropdown-item" th:href="@{/knowledge/my-posts}"><i class="bi bi-journal-text me-2"></i>My Knowledge Posts</a>
+                        </li>
                         <li sec:authorize="hasRole('ALUMNI')">
                             <a class="dropdown-item" th:href="@{/alumni/verify}"><i class="bi bi-patch-check me-2"></i>Verification Status</a>
                         </li>
@@ -109,6 +118,9 @@
                         </li>
                         <li sec:authorize="hasRole('ADMIN')">
                             <a class="dropdown-item" th:href="@{/admin/events}"><i class="bi bi-calendar-event me-2"></i>Manage Events</a>
+                        </li>
+                        <li sec:authorize="hasRole('ADMIN')">
+                            <a class="dropdown-item" th:href="@{/admin/announcements}"><i class="bi bi-megaphone me-2"></i>Manage Announcements</a>
                         </li>
                         <li sec:authorize="hasRole('ADMIN')">
                             <a class="dropdown-item" th:href="@{/admin/verifications}"><i class="bi bi-check2-all me-2"></i>Pending Verifications</a>
