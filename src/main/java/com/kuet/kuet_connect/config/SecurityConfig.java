@@ -82,8 +82,8 @@ public class SecurityConfig {
                 // 4. Admin-authorized endpoints
                 .requestMatchers("/admin/**").hasRole("ADMIN")
 
-                // 5. Authenticated profile endpoints
-                .requestMatchers("/profile/**").authenticated()
+                // 5. Authenticated profile & notification endpoints
+                .requestMatchers("/profile/**", "/notifications/**", "/api/notifications/**").authenticated()
 
                 // 6. Any other request requires authentication
                 .anyRequest().authenticated()

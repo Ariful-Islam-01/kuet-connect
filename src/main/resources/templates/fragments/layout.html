@@ -83,6 +83,11 @@
                 </li>
 
                 <!-- Authenticated User Navigation -->
+                <li class="nav-item me-2" sec:authorize="isAuthenticated()">
+                    <a class="nav-link text-white" th:href="@{/notifications}" title="Notifications">
+                        <i class="bi bi-bell-fill"></i>
+                    </a>
+                </li>
                 <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
                     <a class="nav-link dropdown-toggle text-white d-flex align-items-center" href="#" id="userDrop" role="button" data-bs-toggle="dropdown">
                         <i class="bi bi-person-circle fs-5 me-1"></i>

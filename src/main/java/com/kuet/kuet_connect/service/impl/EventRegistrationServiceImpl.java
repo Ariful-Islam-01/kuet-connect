@@ -6,6 +6,7 @@ import com.kuet.kuet_connect.entity.EventRegistration;
 import com.kuet.kuet_connect.entity.User;
 import com.kuet.kuet_connect.entity.enums.EventStatus;
 import com.kuet.kuet_connect.entity.enums.RegistrationStatus;
+import com.kuet.kuet_connect.event.EventRegistrationEvent;
 import com.kuet.kuet_connect.exception.BadRequestException;
 import com.kuet.kuet_connect.exception.ResourceNotFoundException;
 import com.kuet.kuet_connect.repository.EventRegistrationRepository;
@@ -13,6 +14,8 @@ import com.kuet.kuet_connect.repository.EventRepository;
 import com.kuet.kuet_connect.repository.UserRepository;
 import com.kuet.kuet_connect.security.SecurityUtils;
 import com.kuet.kuet_connect.service.EventRegistrationService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
@@ -29,6 +32,7 @@ public class EventRegistrationServiceImpl implements EventRegistrationService {
     private final EventRepository eventRepository;
     private final UserRepository userRepository;
     private final SecurityUtils securityUtils;
+    private ApplicationEventPublisher eventPublisher;
 
     public EventRegistrationServiceImpl(EventRegistrationRepository registrationRepository,
                                         EventRepository eventRepository,
@@ -38,6 +42,11 @@ public class EventRegistrationServiceImpl implements EventRegistrationService {
         this.eventRepository = eventRepository;
         this.userRepository = userRepository;
         this.securityUtils = securityUtils;
+    }
+
+    @Autowired(required = false)
+    public void setEventPublisher(ApplicationEventPublisher eventPublisher) {
+        this.eventPublisher = eventPublisher;
     }
 
     @Override
@@ -86,6 +95,10 @@ public class EventRegistrationServiceImpl implements EventRegistrationService {
         }
 
         EventRegistration saved = registrationRepository.save(registration);
+        if (eventPublisher != null) {
+            eventPublisher.publishEvent(new EventRegistrationEvent(
+                    saved.getEvent(), saved.getUser(), RegistrationStatus.REGISTERED));
+        }
         return EventRegistrationResponseDto.fromEntity(saved);
     }
 
@@ -109,6 +122,10 @@ public class EventRegistrationServiceImpl implements EventRegistrationService {
 
         registration.setStatus(RegistrationStatus.CANCELLED);
         EventRegistration saved = registrationRepository.save(registration);
+        if (eventPublisher != null) {
+            eventPublisher.publishEvent(new EventRegistrationEvent(
+                    saved.getEvent(), saved.getUser(), RegistrationStatus.CANCELLED));
+        }
         return EventRegistrationResponseDto.fromEntity(saved);
     }
 

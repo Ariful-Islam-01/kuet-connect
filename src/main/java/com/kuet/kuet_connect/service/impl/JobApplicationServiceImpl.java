@@ -6,6 +6,8 @@ import com.kuet.kuet_connect.entity.JobApplication;
 import com.kuet.kuet_connect.entity.User;
 import com.kuet.kuet_connect.entity.enums.ApplicationStatus;
 import com.kuet.kuet_connect.entity.enums.JobStatus;
+import com.kuet.kuet_connect.event.JobApplicationStatusChangedEvent;
+import com.kuet.kuet_connect.event.JobApplicationSubmittedEvent;
 import com.kuet.kuet_connect.exception.BadRequestException;
 import com.kuet.kuet_connect.exception.DuplicateApplicationException;
 import com.kuet.kuet_connect.exception.ResourceNotFoundException;
@@ -15,6 +17,8 @@ import com.kuet.kuet_connect.repository.UserRepository;
 import com.kuet.kuet_connect.security.SecurityUtils;
 import com.kuet.kuet_connect.service.JobApplicationService;
 import com.kuet.kuet_connect.service.ResumeStorageService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.core.io.Resource;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
@@ -51,6 +55,7 @@ public class JobApplicationServiceImpl implements JobApplicationService {
     private final UserRepository userRepository;
     private final ResumeStorageService resumeStorageService;
     private final SecurityUtils securityUtils;
+    private ApplicationEventPublisher eventPublisher;
 
     public JobApplicationServiceImpl(JobApplicationRepository jobApplicationRepository,
                                      JobRepository jobRepository,
@@ -62,6 +67,11 @@ public class JobApplicationServiceImpl implements JobApplicationService {
         this.userRepository = userRepository;
         this.resumeStorageService = resumeStorageService;
         this.securityUtils = securityUtils;
+    }
+
+    @Autowired(required = false)
+    public void setEventPublisher(ApplicationEventPublisher eventPublisher) {
+        this.eventPublisher = eventPublisher;
     }
 
     @Override
@@ -109,6 +119,9 @@ public class JobApplicationServiceImpl implements JobApplicationService {
 
         try {
             JobApplication saved = jobApplicationRepository.saveAndFlush(application);
+            if (eventPublisher != null) {
+                eventPublisher.publishEvent(new JobApplicationSubmittedEvent(job, student));
+            }
             return JobApplicationResponseDto.fromEntity(saved);
         } catch (DataIntegrityViolationException ex) {
             resumeStorageService.deleteSilently(stored.storedFileName());
@@ -177,6 +190,10 @@ public class JobApplicationServiceImpl implements JobApplicationService {
 
         application.setStatus(newStatus);
         JobApplication updated = jobApplicationRepository.save(application);
+        if (eventPublisher != null) {
+            eventPublisher.publishEvent(new JobApplicationStatusChangedEvent(
+                    updated.getJob(), updated.getStudent(), newStatus));
+        }
         return JobApplicationResponseDto.fromEntity(updated);
     }
 
