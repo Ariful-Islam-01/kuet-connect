@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: header('Knowledge Hub Moderation')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-journal-check text-primary me-2"></i>Knowledge Hub Moderation</h2>
+            <p class="text-muted mb-0">Review, publish, unpublish, or remove alumni career articles and guides</p>
+        </div>
+        <a th:href="@{/admin/dashboard}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+        </a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-1"></i><span th:text="${successMessage}">Success</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle me-1"></i><span th:text="${errorMessage}">Error</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <form th:action="@{/admin/knowledge}" method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold text-muted">Keyword</label>
+                <input type="text" name="keyword" th:value="${keyword}" class="form-control"
+                       placeholder="Search title, summary, or content...">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted">Category</label>
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    <option th:each="cat : ${categories}"
+                            th:value="${cat}"
+                            th:text="${cat.displayName}"
+                            th:selected="${selectedCategory == cat}">Category</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    <option th:each="st : ${statuses}"
+                            th:value="${st}"
+                            th:text="${st.displayName}"
+                            th:selected="${selectedStatus == st}">Draft</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-kuet btn-sm px-3">Filter</button>
+                <a th:href="@{/admin/knowledge}" class="btn btn-outline-secondary btn-sm px-3">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+        <div class="table-responsive" th:if="${posts != null and !posts.empty}">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="post : ${posts}">
+                        <td>
+                            <a th:href="@{/knowledge/{id}(id=${post.id})}" class="fw-bold text-decoration-none" th:text="${post.title}">Post Title</a>
+                        </td>
+                        <td th:text="${post.authorName}">Author</td>
+                        <td>
+                            <span class="badge bg-info-subtle text-info-emphasis" th:text="${post.categoryDisplay}">Category</span>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${post.status.name() == 'PUBLISHED'} ? 'bg-success' : 'bg-secondary'"
+                                  th:text="${post.status.displayName}">Draft</span>
+                        </td>
+                        <td th:text="${post.createdAt != null ? #temporals.format(post.createdAt, 'dd MMM yyyy') : '-'}">Date</td>
+                        <td class="text-end text-nowrap">
+                            <a th:href="@{/knowledge/{id}(id=${post.id})}" class="btn btn-sm btn-outline-info me-1">View</a>
+
+                            <form th:if="${post.status.name() == 'DRAFT'}"
+                                  th:action="@{/admin/knowledge/{id}/publish(id=${post.id})}" method="post" class="d-inline"
+                                  onsubmit="return confirm('Publish this knowledge post?');">
+                                <button type="submit" class="btn btn-sm btn-success me-1">Publish</button>
+                            </form>
+
+                            <form th:if="${post.status.name() == 'PUBLISHED'}"
+                                  th:action="@{/admin/knowledge/{id}/unpublish(id=${post.id})}" method="post" class="d-inline"
+                                  onsubmit="return confirm('Move this knowledge post back to draft?');">
+                                <button type="submit" class="btn btn-sm btn-outline-warning me-1">Unpublish</button>
+                            </form>
+
+                            <form th:action="@{/admin/knowledge/{id}/delete(id=${post.id})}" method="post" class="d-inline"
+                                  onsubmit="return confirm('Permanently delete this knowledge post?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="text-center py-5 text-muted" th:if="${posts == null or posts.empty}">
+            <i class="bi bi-journal-richtext fs-1 mb-2"></i>
+            <h5 class="fw-bold text-dark">No Knowledge Posts Found</h5>
+            <p class="mb-0">Try adjusting your search or filter criteria.</p>
+        </div>
+
+        <nav class="mt-4" th:if="${totalPages != null and totalPages > 1}">
+            <ul class="pagination justify-content-center mb-0">
+                <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                    <a class="page-link" th:href="@{/admin/knowledge(keyword=${keyword},category=${selectedCategory},status=${selectedStatus},page=${currentPage - 1})}">Previous</a>
+                </li>
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                    th:classappend="${i == currentPage} ? 'active'">
+                    <a class="page-link" th:text="${i + 1}" th:href="@{/admin/knowledge(keyword=${keyword},category=${selectedCategory},status=${selectedStatus},page=${i})}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                    <a class="page-link" th:href="@{/admin/knowledge(keyword=${keyword},category=${selectedCategory},status=${selectedStatus},page=${currentPage + 1})}">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
