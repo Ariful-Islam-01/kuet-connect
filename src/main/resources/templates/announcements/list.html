@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: header('Announcements')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-megaphone-fill text-primary me-2"></i>Official Announcements</h2>
+            <p class="text-muted mb-0">Important updates and notices from KUET Connect Administration</p>
+        </div>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/announcements}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-gear me-1"></i>Manage Announcements
+        </a>
+    </div>
+
+    <div th:if="${announcements == null or announcements.empty}" class="card border-0 shadow-sm rounded-4 p-5 text-center">
+        <i class="bi bi-megaphone fs-1 text-muted mb-3"></i>
+        <h5 class="fw-bold">No announcements yet</h5>
+        <p class="text-muted mb-0">Check back later for official notices.</p>
+    </div>
+
+    <div class="d-flex flex-column gap-3" th:if="${announcements != null and !announcements.empty}">
+        <div class="card border-0 shadow-sm rounded-4 p-4" th:each="ann : ${announcements}">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <span th:if="${ann.pinned}" class="badge bg-warning text-dark me-2"><i class="bi bi-pin-angle-fill me-1"></i>Pinned</span>
+                    <a th:href="@{/announcements/{id}(id=${ann.id})}" class="h5 fw-bold text-decoration-none" th:text="${ann.title}">Title</a>
+                </div>
+                <small class="text-muted" th:text="${ann.publishedAt != null ? #temporals.format(ann.publishedAt, 'dd MMM yyyy') : ''}">Date</small>
+            </div>
+            <p class="text-muted mb-2" th:text="${#strings.abbreviate(ann.content, 200)}">Content</p>
+            <div>
+                <a th:href="@{/announcements/{id}(id=${ann.id})}" class="btn btn-outline-primary btn-sm rounded-pill">Read Announcement</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

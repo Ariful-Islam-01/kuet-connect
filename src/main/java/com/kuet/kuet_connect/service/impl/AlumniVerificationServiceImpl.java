@@ -3,11 +3,14 @@ package com.kuet.kuet_connect.service.impl;
 import com.kuet.kuet_connect.entity.AlumniVerificationRequest;
 import com.kuet.kuet_connect.entity.User;
 import com.kuet.kuet_connect.entity.enums.VerificationStatus;
+import com.kuet.kuet_connect.event.AlumniVerificationStatusChangedEvent;
 import com.kuet.kuet_connect.exception.BadRequestException;
 import com.kuet.kuet_connect.exception.ResourceNotFoundException;
 import com.kuet.kuet_connect.repository.AlumniVerificationRequestRepository;
 import com.kuet.kuet_connect.repository.UserRepository;
 import com.kuet.kuet_connect.service.AlumniVerificationService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -22,11 +25,17 @@ public class AlumniVerificationServiceImpl implements AlumniVerificationService 
 
     private final AlumniVerificationRequestRepository requestRepository;
     private final UserRepository userRepository;
+    private ApplicationEventPublisher eventPublisher;
 
     public AlumniVerificationServiceImpl(AlumniVerificationRequestRepository requestRepository,
                                          UserRepository userRepository) {
         this.requestRepository = requestRepository;
         this.userRepository = userRepository;
+    }
+
+    @Autowired(required = false)
+    public void setEventPublisher(ApplicationEventPublisher eventPublisher) {
+        this.eventPublisher = eventPublisher;
     }
 
     @Override
@@ -86,7 +95,12 @@ public class AlumniVerificationServiceImpl implements AlumniVerificationService 
             alumniUser.getAlumniProfile().setVerified(true);
         }
 
-        return requestRepository.save(request);
+        AlumniVerificationRequest saved = requestRepository.save(request);
+        if (eventPublisher != null) {
+            eventPublisher.publishEvent(new AlumniVerificationStatusChangedEvent(
+                    alumniUser, VerificationStatus.APPROVED, null));
+        }
+        return saved;
     }
 
     @Override
@@ -109,6 +123,11 @@ public class AlumniVerificationServiceImpl implements AlumniVerificationService 
             alumniUser.getAlumniProfile().setVerified(false);
         }
 
-        return requestRepository.save(request);
+        AlumniVerificationRequest saved = requestRepository.save(request);
+        if (eventPublisher != null) {
+            eventPublisher.publishEvent(new AlumniVerificationStatusChangedEvent(
+                    alumniUser, VerificationStatus.REJECTED, request.getRejectionReason()));
+        }
+        return saved;
     }
 }

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: header('Manage Announcements')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-megaphone-fill text-danger me-2"></i>Manage Announcements</h2>
+            <p class="text-muted mb-0">Create, publish, unpublish, or pin official announcements</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/admin/dashboard}" class="btn btn-outline-secondary btn-sm">Dashboard</a>
+            <a th:href="@{/admin/announcements/new}" class="btn btn-kuet btn-sm"><i class="bi bi-plus-circle me-1"></i>New Announcement</a>
+        </div>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}">Success</div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+        <div th:if="${announcements == null or announcements.empty}" class="text-center py-4 text-muted">
+            No announcements found.
+        </div>
+        <div class="table-responsive" th:if="${announcements != null and !announcements.empty}">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Title</th>
+                        <th>Pinned</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="ann : ${announcements}">
+                        <td><a th:href="@{/announcements/{id}(id=${ann.id})}" class="fw-bold text-decoration-none" th:text="${ann.title}">Title</a></td>
+                        <td><span th:if="${ann.pinned}" class="badge bg-warning text-dark">Pinned</span><span th:unless="${ann.pinned}">-</span></td>
+                        <td><span class="badge" th:classappend="${ann.status.name() == 'PUBLISHED' ? 'bg-success' : 'bg-secondary'}" th:text="${ann.status.displayName}">Draft</span></td>
+                        <td th:text="${#temporals.format(ann.createdAt, 'dd MMM yyyy')}">Date</td>
+                        <td class="text-end">
+                            <a th:href="@{/admin/announcements/{id}/edit(id=${ann.id})}" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <form th:if="${ann.status.name() == 'DRAFT'}" th:action="@{/admin/announcements/{id}/publish(id=${ann.id})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-success">Publish</button>
+                            </form>
+                            <form th:if="${ann.status.name() == 'PUBLISHED'}" th:action="@{/admin/announcements/{id}/unpublish(id=${ann.id})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-warning">Unpublish</button>
+                            </form>
+                            <form th:action="@{/admin/announcements/{id}/delete(id=${ann.id})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

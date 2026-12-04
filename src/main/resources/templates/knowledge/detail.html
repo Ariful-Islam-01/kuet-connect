@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: header(${post.title})}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container py-4">
+    <div class="mb-3">
+        <a th:href="@{/knowledge}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Knowledge Hub</a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}">Success</div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+            <div>
+                <span class="badge bg-info-subtle text-info me-2" th:text="${post.categoryDisplay}">Category</span>
+                <span class="badge" th:classappend="${post.status.name() == 'PUBLISHED' ? 'bg-success' : 'bg-secondary'}" th:text="${post.status.displayName}">Published</span>
+                <h2 class="fw-bold mt-2 mb-1" th:text="${post.title}">Title</h2>
+                <p class="text-muted mb-0">
+                    By <strong th:text="${post.authorName}">Author</strong>
+                    <span th:if="${post.publishedAt != null}" th:text="' • ' + ${#temporals.format(post.publishedAt, 'dd MMM yyyy')}"></span>
+                </p>
+            </div>
+            <div class="d-flex gap-2" th:if="${canManage}">
+                <a th:href="@{/knowledge/{id}/edit(id=${post.id})}" class="btn btn-outline-primary btn-sm">Edit</a>
+                <form th:if="${post.status.name() == 'DRAFT'}" th:action="@{/knowledge/{id}/publish(id=${post.id})}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-success btn-sm">Publish</button>
+                </form>
+                <form th:if="${post.status.name() == 'PUBLISHED'}" th:action="@{/knowledge/{id}/unpublish(id=${post.id})}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-outline-warning btn-sm">Unpublish</button>
+                </form>
+                <form th:action="@{/knowledge/{id}/delete(id=${post.id})}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                </form>
+            </div>
+        </div>
+
+        <p class="lead text-secondary" th:if="${post.summary != null}" th:text="${post.summary}">Summary</p>
+        <hr>
+        <div style="white-space: pre-line;" th:text="${post.content}">Content</div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
