@@ -45,6 +45,15 @@ public class SecurityConfig {
                 // 1c. Public guest job browsing
                 .requestMatchers(HttpMethod.GET, "/jobs", "/jobs/{id}", "/api/jobs", "/api/jobs/{id}").permitAll()
 
+                // 1d. Protected event routes (must precede public /events/{id} and /api/events/{id})
+                .requestMatchers("/events/new", "/events/my-events", "/api/events/my-events").hasAnyRole("ALUMNI", "ADMIN")
+                .requestMatchers("/events/*/edit", "/events/*/cancel", "/events/*/delete", "/events/*/registrations", "/api/events/*/registrations").hasAnyRole("ALUMNI", "ADMIN")
+                .requestMatchers("/events/my-registrations", "/api/events/my-registrations").authenticated()
+                .requestMatchers(HttpMethod.POST, "/events/*/register", "/events/*/cancel-registration", "/api/events/*/register", "/api/events/*/cancel-registration").authenticated()
+
+                // 1e. Public guest event browsing
+                .requestMatchers(HttpMethod.GET, "/events", "/events/{id}", "/api/events", "/api/events/{id}").permitAll()
+
                 // 2. Student-authorized endpoints
                 .requestMatchers("/student/**").hasRole("STUDENT")
 

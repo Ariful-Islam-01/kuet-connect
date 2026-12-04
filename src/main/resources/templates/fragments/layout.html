@@ -50,6 +50,9 @@
                 <li class="nav-item">
                     <a class="nav-link" th:href="@{/jobs}"><i class="bi bi-briefcase me-1"></i>Jobs</a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/events}"><i class="bi bi-calendar-event me-1"></i>Events</a>
+                </li>
                 <!-- Student Quick Link -->
                 <li class="nav-item" sec:authorize="hasRole('STUDENT')">
                     <a class="nav-link" th:href="@{/student/dashboard}"><i class="bi bi-speedometer2 me-1"></i>Student Portal</a>
@@ -86,17 +89,26 @@
                         <li sec:authorize="hasRole('STUDENT')">
                             <a class="dropdown-item" th:href="@{/applications/my}"><i class="bi bi-file-earmark-check me-2"></i>My Applications</a>
                         </li>
+                        <li>
+                            <a class="dropdown-item" th:href="@{/events/my-registrations}"><i class="bi bi-calendar-check me-2"></i>My Event Registrations</a>
+                        </li>
                         <li sec:authorize="hasRole('ALUMNI')">
                             <a class="dropdown-item" th:href="@{/alumni/profile/edit}"><i class="bi bi-pencil-square me-2"></i>Edit Alumni Profile</a>
                         </li>
                         <li sec:authorize="hasRole('ALUMNI')">
                             <a class="dropdown-item" th:href="@{/jobs/my-posts}"><i class="bi bi-briefcase me-2"></i>My Job Posts</a>
                         </li>
+                        <li sec:authorize="hasAnyRole('ALUMNI', 'ADMIN')">
+                            <a class="dropdown-item" th:href="@{/events/my-events}"><i class="bi bi-calendar2-week me-2"></i>My Events</a>
+                        </li>
                         <li sec:authorize="hasRole('ALUMNI')">
                             <a class="dropdown-item" th:href="@{/alumni/verify}"><i class="bi bi-patch-check me-2"></i>Verification Status</a>
                         </li>
                         <li sec:authorize="hasRole('ADMIN')">
                             <a class="dropdown-item" th:href="@{/admin/jobs}"><i class="bi bi-briefcase me-2"></i>Manage Jobs</a>
+                        </li>
+                        <li sec:authorize="hasRole('ADMIN')">
+                            <a class="dropdown-item" th:href="@{/admin/events}"><i class="bi bi-calendar-event me-2"></i>Manage Events</a>
                         </li>
                         <li sec:authorize="hasRole('ADMIN')">
                             <a class="dropdown-item" th:href="@{/admin/verifications}"><i class="bi bi-check2-all me-2"></i>Pending Verifications</a>

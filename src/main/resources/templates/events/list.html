@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: header('Events & Seminars')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-calendar-event-fill text-primary me-2"></i>Events &amp; Seminars</h2>
+            <p class="text-muted mb-0">Discover networking events, workshops, and seminars hosted by KUET alumni &amp; administration</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a sec:authorize="isAuthenticated()" th:href="@{/events/my-registrations}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-calendar-check me-1"></i>My Registrations
+            </a>
+            <a sec:authorize="hasAnyRole('ALUMNI', 'ADMIN')" th:href="@{/events/my-events}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-list-check me-1"></i>My Events
+            </a>
+            <a th:if="${canCreateEvent}" th:href="@{/events/new}" class="btn btn-kuet btn-sm">
+                <i class="bi bi-plus-circle me-1"></i>Create Event
+            </a>
+        </div>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-1"></i><span th:text="${successMessage}">Success</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <form th:action="@{/events}" method="get" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold text-muted">Keyword</label>
+                <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Title, topic, location...">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted">Event Type</label>
+                <select name="eventType" class="form-select">
+                    <option value="">All Types</option>
+                    <option th:each="type : ${eventTypes}"
+                            th:value="${type}"
+                            th:text="${type.displayName}"
+                            th:selected="${selectedType == type}">Seminar</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">Upcoming Only</option>
+                    <option th:each="st : ${statuses}"
+                            th:value="${st}"
+                            th:text="${st.displayName}"
+                            th:selected="${selectedStatus == st}">Upcoming</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-kuet w-100"><i class="bi bi-search me-1"></i>Filter</button>
+            </div>
+        </form>
+    </div>
+
+    <div th:if="${events == null or events.empty}" class="card border-0 shadow-sm rounded-4 p-5 text-center">
+        <i class="bi bi-calendar-x fs-1 text-muted mb-3"></i>
+        <h5 class="fw-bold">No events found</h5>
+        <p class="text-muted mb-0">Try adjusting your filters or check back later for upcoming KUET Connect events.</p>
+    </div>
+
+    <div class="row g-4" th:if="${events != null and !events.empty}">
+        <div class="col-md-4" th:each="ev : ${events}">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge bg-primary-subtle text-primary" th:text="${ev.eventTypeDisplay}">Seminar</span>
+                    <span class="badge"
+                          th:classappend="${ev.status.name() == 'UPCOMING' ? 'bg-success' : (ev.status.name() == 'CANCELLED' ? 'bg-danger' : 'bg-secondary')}"
+                          th:text="${ev.status.displayName}">Upcoming</span>
+                </div>
+                <h5 class="fw-bold mb-2" th:text="${ev.title}">Event Title</h5>
+                <p class="text-muted small mb-2">
+                    <i class="bi bi-geo-alt me-1"></i><span th:text="${ev.location}">KUET Auditorium</span>
+                </p>
+                <p class="text-muted small mb-2">
+                    <i class="bi bi-calendar3 me-1"></i><span th:text="${#temporals.format(ev.eventDate, 'dd MMM yyyy, HH:mm')}">Date</span>
+                </p>
+                <p class="text-muted small mb-3">
+                    <i class="bi bi-people me-1"></i>
+                    <span th:text="${ev.registeredCount} + ' / ' + ${ev.maxCapacity} + ' seats'">0 / 50 seats</span>
+                </p>
+                <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+                    <small class="text-muted" th:text="'By ' + ${ev.createdByName}">Organizer</small>
+                    <a th:href="@{/events/{id}(id=${ev.id})}" class="btn btn-outline-primary btn-sm rounded-pill">View Details</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <nav th:if="${totalPages > 1}" class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                <a class="page-link" th:href="@{/events(keyword=${keyword}, eventType=${selectedType}, status=${selectedStatus}, page=${currentPage - 1})}">Previous</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}" th:classappend="${i == currentPage} ? 'active'">
+                <a class="page-link" th:href="@{/events(keyword=${keyword}, eventType=${selectedType}, status=${selectedStatus}, page=${i})}" th:text="${i + 1}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                <a class="page-link" th:href="@{/events(keyword=${keyword}, eventType=${selectedType}, status=${selectedStatus}, page=${currentPage + 1})}">Next</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

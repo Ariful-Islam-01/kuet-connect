@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: header(${event.title})}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container py-4">
+    <div class="mb-3">
+        <a th:href="@{/events}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Events</a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-1"></i><span th:text="${successMessage}">Success</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle me-1"></i><span th:text="${errorMessage}">Error</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+            <div>
+                <span class="badge bg-primary-subtle text-primary me-2" th:text="${event.eventTypeDisplay}">Seminar</span>
+                <span class="badge"
+                      th:classappend="${event.status.name() == 'UPCOMING' ? 'bg-success' : (event.status.name() == 'CANCELLED' ? 'bg-danger' : 'bg-secondary')}"
+                      th:text="${event.status.displayName}">Upcoming</span>
+                <h2 class="fw-bold mt-2 mb-1" th:text="${event.title}">Event Title</h2>
+                <p class="text-muted mb-0">
+                    Organized by <strong th:text="${event.createdByName}">Organizer</strong>
+                    <span th:if="${event.createdByDepartment != null}" th:text="' (' + ${event.createdByDepartment} + ')'"></span>
+                </p>
+            </div>
+            <div class="d-flex gap-2" th:if="${canManage}">
+                <a th:href="@{/events/{id}/registrations(id=${event.id})}" class="btn btn-outline-info btn-sm">
+                    <i class="bi bi-people me-1"></i>Registrations (<span th:text="${event.registeredCount}">0</span>)
+                </a>
+                <a th:href="@{/events/{id}/edit(id=${event.id})}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-pencil me-1"></i>Edit
+                </a>
+                <form th:if="${event.status.name() == 'UPCOMING'}" th:action="@{/events/{id}/cancel(id=${event.id})}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-outline-warning btn-sm">Cancel Event</button>
+                </form>
+                <form th:action="@{/events/{id}/delete(id=${event.id})}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                </form>
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="p-3 bg-light rounded-3">
+                    <small class="text-muted d-block">Event Date &amp; Time</small>
+                    <strong th:text="${#temporals.format(event.eventDate, 'dd MMM yyyy, HH:mm')}">Date</strong>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-3 bg-light rounded-3">
+                    <small class="text-muted d-block">Registration Deadline</small>
+                    <strong th:text="${#temporals.format(event.registrationDeadline, 'dd MMM yyyy, HH:mm')}">Deadline</strong>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-3 bg-light rounded-3">
+                    <small class="text-muted d-block">Location</small>
+                    <strong th:text="${event.location}">Location</strong>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-3 bg-light rounded-3">
+                    <small class="text-muted d-block">Capacity</small>
+                    <strong th:text="${event.registeredCount} + ' / ' + ${event.maxCapacity} + ' registered (' + ${event.availableSeats} + ' left)'">0 / 50</strong>
+                </div>
+            </div>
+        </div>
+
+        <h5 class="fw-bold mb-2">About this Event</h5>
+        <p class="mb-4" style="white-space: pre-line;" th:text="${event.description}">Description</p>
+
+        <div class="border-top pt-3 d-flex justify-content-between align-items-center">
+            <div sec:authorize="!isAuthenticated()">
+                <a th:href="@{/login}" class="btn btn-kuet"><i class="bi bi-box-arrow-in-right me-1"></i>Login to Register</a>
+            </div>
+            <div sec:authorize="isAuthenticated()">
+                <form th:if="${isRegistered}" th:action="@{/events/{id}/cancel-registration(id=${event.id})}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-outline-danger">
+                        <i class="bi bi-x-circle me-1"></i>Cancel My Registration
+                    </button>
+                </form>
+                <form th:if="${!isRegistered and !event.registrationClosed and !event.full}"
+                      th:action="@{/events/{id}/register(id=${event.id})}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-kuet">
+                        <i class="bi bi-check2-circle me-1"></i>Register for Event
+                    </button>
+                </form>
+                <span th:if="${!isRegistered and event.full}" class="badge bg-warning text-dark fs-6">Event Full</span>
+                <span th:if="${!isRegistered and !event.full and event.registrationClosed}" class="badge bg-secondary fs-6">Registration Closed</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
