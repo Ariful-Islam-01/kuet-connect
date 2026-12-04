@@ -16,4 +16,5 @@ public interface AlumniVerificationRequestRepository extends JpaRepository<Alumn
     Page<AlumniVerificationRequest> findByStatusOrderBySubmittedAtDesc(VerificationStatus status, Pageable pageable);
     Optional<AlumniVerificationRequest> findTopByUserIdOrderBySubmittedAtDesc(Long userId);
     List<AlumniVerificationRequest> findByUserIdOrderBySubmittedAtDesc(Long userId);
+    long countByStatus(VerificationStatus status);
 }
