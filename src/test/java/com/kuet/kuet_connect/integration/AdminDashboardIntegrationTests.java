@@ -1,4 +1,4 @@
-package com.kuet.kuet_connect;
+package com.kuet.kuet_connect.integration;
 
 import com.kuet.kuet_connect.entity.Role;
 import com.kuet.kuet_connect.entity.User;

@@ -1,4 +1,4 @@
-package com.kuet.kuet_connect;
+package com.kuet.kuet_connect.unit;
 
 import com.kuet.kuet_connect.entity.Event;
 import com.kuet.kuet_connect.entity.Job;
