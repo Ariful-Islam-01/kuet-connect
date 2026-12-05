@@ -1,0 +1,13 @@
+.git
+.gitignore
+.gitattributes
+.idea
+*.iml
+.vscode
+target/
+uploads/
+*.log
+*.tmp
+Dockerfile
+docker-compose.yml
+.dockerignore

@@ -1,9 +1,9 @@
 package com.kuet.kuet_connect.controller;
 
+import com.kuet.kuet_connect.dto.AdminDashboardStatsDto;
 import com.kuet.kuet_connect.entity.AlumniVerificationRequest;
-import com.kuet.kuet_connect.entity.enums.VerificationStatus;
-import com.kuet.kuet_connect.repository.UserRepository;
 import com.kuet.kuet_connect.security.CustomUserDetails;
+import com.kuet.kuet_connect.service.AdminDashboardService;
 import com.kuet.kuet_connect.service.AlumniVerificationService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -19,22 +19,22 @@ import org.springframework.web.bind.annotation.*;
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminController {
 
-    private final UserRepository userRepository;
+    private final AdminDashboardService adminDashboardService;
     private final AlumniVerificationService verificationService;
 
-    public AdminController(UserRepository userRepository,
+    public AdminController(AdminDashboardService adminDashboardService,
                            AlumniVerificationService verificationService) {
-        this.userRepository = userRepository;
+        this.adminDashboardService = adminDashboardService;
         this.verificationService = verificationService;
     }
 
     @GetMapping("/dashboard")
     public String dashboard(Model model) {
-        long totalUsers = userRepository.count();
-        long pendingVerifications = verificationService.getPendingRequests().size();
+        AdminDashboardStatsDto stats = adminDashboardService.getDashboardStats();
 
-        model.addAttribute("totalUsers", totalUsers);
-        model.addAttribute("pendingVerifications", pendingVerifications);
+        model.addAttribute("stats", stats);
+        model.addAttribute("totalUsers", stats.totalUsers());
+        model.addAttribute("pendingVerifications", stats.pendingVerifications());
         return "admin/dashboard";
     }
 
