@@ -1,4 +1,4 @@
-package com.kuet.kuet_connect;
+package com.kuet.kuet_connect.unit;
 
 import com.kuet.kuet_connect.exception.BadRequestException;
 import com.kuet.kuet_connect.exception.ResourceNotFoundException;
