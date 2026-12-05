@@ -1,65 +1,137 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: header('Home')}"></head>
-<body class="d-flex flex-column min-vh-100 bg-light">
+<body class="d-flex flex-column min-vh-100">
 
 <div th:replace="~{fragments/layout :: navbar}"></div>
 
 <div class="container py-5">
-    <div class="p-5 mb-4 bg-white rounded-4 shadow-sm border text-center">
-        <h1 class="display-5 fw-bold text-primary mb-3">Welcome to KUET Connect</h1>
-        <p class="lead text-secondary mb-4">
-            The unified platform connecting Students, Alumni, and Administration of Khulna University of Engineering & Technology.
+    <!-- Minimal Hero Section -->
+    <div class="kuet-hero p-4 p-md-5 mb-5 rounded-4 shadow-sm border text-center">
+        <img th:src="@{/images/kuet-logo.png}" alt="KUET Logo" width="76" height="76" class="mb-3">
+        <h1 class="display-6 fw-bold text-dark mb-2">Welcome to <span class="text-primary">KUET Connect</span></h1>
+        <p class="lead text-secondary mx-auto mb-4" style="max-width: 680px;">
+            The official alumni networking, career development, and university community platform for Khulna University of Engineering &amp; Technology.
         </p>
 
-        <div class="d-flex justify-content-center gap-3">
-            <a th:href="@{/alumni/directory}" class="btn btn-kuet btn-lg px-4 shadow-sm">
-                <i class="bi bi-search me-2"></i>Browse Alumni Directory
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a th:href="@{/jobs}" class="btn btn-kuet btn-lg px-4 shadow-sm">
+                <i class="bi bi-briefcase me-2"></i>Explore Jobs
+            </a>
+            <a th:href="@{/alumni/directory}" class="btn btn-outline-primary btn-lg px-4">
+                <i class="bi bi-people me-2"></i>Alumni Directory
             </a>
             <span sec:authorize="!isAuthenticated()">
-                <a th:href="@{/register}" class="btn btn-outline-primary btn-lg px-4 shadow-sm">
-                    <i class="bi bi-person-plus me-2"></i>Join the Network
+                <a th:href="@{/register}" class="btn btn-outline-success btn-lg px-4">
+                    <i class="bi bi-person-plus me-2"></i>Join Network
                 </a>
             </span>
+            <a sec:authorize="hasRole('STUDENT')" th:href="@{/student/dashboard}" class="btn btn-outline-success btn-lg px-4">
+                <i class="bi bi-speedometer2 me-2"></i>Student Portal
+            </a>
+            <a sec:authorize="hasRole('ALUMNI')" th:href="@{/alumni/exclusive}" class="btn btn-outline-success btn-lg px-4">
+                <i class="bi bi-patch-check me-2"></i>Alumni Hub
+            </a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}" class="btn btn-outline-success btn-lg px-4">
+                <i class="bi bi-shield-lock me-2"></i>Admin Portal
+            </a>
         </div>
     </div>
 
-    <div class="row g-4 mt-2">
-        <div class="col-md-4">
-            <div class="card h-100 border-0 shadow-sm rounded-4">
-                <div class="card-body p-4 text-center">
-                    <div class="text-primary mb-3"><i class="bi bi-person-badge fs-1"></i></div>
-                    <h5 class="card-title fw-bold">Current Students</h5>
-                    <p class="card-text text-muted">
-                        Create an account with your KUET Roll/Student ID to explore alumni profiles, discover career trajectories, and seek guidance.
+    <!-- Platform Modules (Minimal 4-Card Grid) -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 border-0 shadow-sm rounded-4 kuet-card-hover">
+                <div class="card-body p-4 text-center d-flex flex-column">
+                    <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 56px; height: 56px;">
+                        <i class="bi bi-people-fill fs-4"></i>
+                    </div>
+                    <h5 class="card-title fw-bold">Alumni Directory</h5>
+                    <p class="card-text text-muted small flex-grow-1">
+                        Search verified KUET graduates across departments, batches, and global organizations.
                     </p>
-                    <a th:href="@{/register/student}" class="btn btn-outline-primary btn-sm rounded-pill" sec:authorize="!isAuthenticated()">Register as Student</a>
+                    <a th:href="@{/alumni/directory}" class="btn btn-outline-primary btn-sm rounded-pill mt-2">Explore Directory</a>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="card h-100 border-0 shadow-sm rounded-4">
-                <div class="card-body p-4 text-center">
-                    <div class="text-success mb-3"><i class="bi bi-mortarboard fs-1"></i></div>
-                    <h5 class="card-title fw-bold">KUET Alumni</h5>
-                    <p class="card-text text-muted">
-                        Stay connected with your alma mater, share professional milestones, build your profile, and receive official identity verification.
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 border-0 shadow-sm rounded-4 kuet-card-hover">
+                <div class="card-body p-4 text-center d-flex flex-column">
+                    <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 56px; height: 56px;">
+                        <i class="bi bi-briefcase-fill fs-4"></i>
+                    </div>
+                    <h5 class="card-title fw-bold">Jobs &amp; Internships</h5>
+                    <p class="card-text text-muted small flex-grow-1">
+                        Discover verified career openings and internships shared directly by KUET alumni.
                     </p>
-                    <a th:href="@{/register/alumni}" class="btn btn-outline-success btn-sm rounded-pill" sec:authorize="!isAuthenticated()">Register as Alumni</a>
+                    <a th:href="@{/jobs}" class="btn btn-outline-primary btn-sm rounded-pill mt-2">Browse Jobs</a>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="card h-100 border-0 shadow-sm rounded-4">
-                <div class="card-body p-4 text-center">
-                    <div class="text-info mb-3"><i class="bi bi-compass fs-1"></i></div>
-                    <h5 class="card-title fw-bold">Guest Access</h5>
-                    <p class="card-text text-muted">
-                        No registration needed to view our public Alumni Directory. Browse and search alumni across all departments and graduating batches.
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 border-0 shadow-sm rounded-4 kuet-card-hover">
+                <div class="card-body p-4 text-center d-flex flex-column">
+                    <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 56px; height: 56px;">
+                        <i class="bi bi-calendar-event-fill fs-4"></i>
+                    </div>
+                    <h5 class="card-title fw-bold">University Events</h5>
+                    <p class="card-text text-muted small flex-grow-1">
+                        Stay updated on technical seminars, career workshops, and KUET alumni meetups.
                     </p>
-                    <a th:href="@{/alumni/directory}" class="btn btn-outline-info btn-sm rounded-pill">Explore Directory</a>
+                    <a th:href="@{/events}" class="btn btn-outline-primary btn-sm rounded-pill mt-2">View Events</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 border-0 shadow-sm rounded-4 kuet-card-hover">
+                <div class="card-body p-4 text-center d-flex flex-column">
+                    <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 56px; height: 56px;">
+                        <i class="bi bi-journal-richtext fs-4"></i>
+                    </div>
+                    <h5 class="card-title fw-bold">Knowledge &amp; Notices</h5>
+                    <p class="card-text text-muted small flex-grow-1">
+                        Read interview preparation guides, alumni success stories, and official university notices.
+                    </p>
+                    <a th:href="@{/knowledge}" class="btn btn-outline-primary btn-sm rounded-pill mt-2">Read Articles</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Guest Onboarding Strip -->
+    <div class="row g-4" sec:authorize="!isAuthenticated()">
+        <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="rounded-3 bg-primary-subtle text-primary p-3">
+                        <i class="bi bi-person-badge fs-3"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-1">For Current Students</h5>
+                        <p class="text-muted small mb-3">
+                            Register with your KUET Roll ID to apply for jobs, register for events, and connect with alumni mentors.
+                        </p>
+                        <a th:href="@{/register/student}" class="btn btn-kuet btn-sm rounded-pill px-3">Register as Student</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="rounded-3 bg-primary-subtle text-primary p-3">
+                        <i class="bi bi-mortarboard fs-3"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-1">For KUET Alumni</h5>
+                        <p class="text-muted small mb-3">
+                            Get verified by KUET administration to post jobs, host events, and share career insights with students.
+                        </p>
+                        <a th:href="@{/register/alumni}" class="btn btn-outline-primary btn-sm rounded-pill px-3">Register as Alumni</a>
+                    </div>
                 </div>
             </div>
         </div>
