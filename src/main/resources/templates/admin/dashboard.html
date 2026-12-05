@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: header('Admin Dashboard')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container py-5">
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-shield-lock-fill text-primary me-2"></i>Admin Administration Portal
+            </h2>
+            <p class="text-muted mb-0">Platform-wide KPIs, alumni analytics, user management, and content moderation</p>
+        </div>
+        <button id="refreshAnalyticsBtn" type="button" class="btn btn-kuet btn-sm">
+            <i class="bi bi-arrow-clockwise me-1"></i>Refresh Analytics
+        </button>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <h6 class="text-muted text-uppercase fw-bold small mb-3">
+            <i class="bi bi-lightning-charge-fill text-warning me-1"></i>Quick Management Actions
+        </h6>
+        <div class="d-flex flex-wrap gap-2">
+            <a th:href="@{/admin/users}" class="btn btn-kuet btn-sm">
+                <i class="bi bi-people me-1"></i>Manage Users
+            </a>
+            <a th:href="@{/admin/knowledge}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-journal-check me-1"></i>Knowledge Moderation
+            </a>
+            <a th:href="@{/admin/verifications}" class="btn btn-outline-warning btn-sm text-dark">
+                <i class="bi bi-patch-check me-1"></i>Alumni Verification
+                <span class="badge bg-warning text-dark ms-1" th:text="${stats.pendingVerifications}">0</span>
+            </a>
+            <a th:href="@{/admin/jobs}" class="btn btn-outline-success btn-sm">
+                <i class="bi bi-briefcase me-1"></i>Manage Jobs
+            </a>
+            <a th:href="@{/admin/events}" class="btn btn-outline-info btn-sm">
+                <i class="bi bi-calendar-event me-1"></i>Manage Events
+            </a>
+            <a th:href="@{/admin/announcements}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-megaphone me-1"></i>Manage Announcements
+            </a>
+        </div>
+    </div>
+
+    <!-- KPI Section 1: Users & Account Status -->
+    <h6 class="text-muted text-uppercase fw-bold small mb-3">Users &amp; Accounts</h6>
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Total Users</span>
+                        <h3 class="fw-bold mb-0 mt-1" th:text="${#numbers.formatInteger(stats.totalUsers, 1, 'COMMA')}">0</h3>
+                    </div>
+                    <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center" style="width: 46px; height: 46px;">
+                        <i class="bi bi-people-fill fs-5"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Total Students</span>
+                        <h3 class="fw-bold mb-0 mt-1" th:text="${#numbers.formatInteger(stats.totalStudents, 1, 'COMMA')}">0</h3>
+                    </div>
+                    <div class="rounded-circle bg-info-subtle text-info d-flex align-items-center justify-content-center" style="width: 46px; height: 46px;">
+                        <i class="bi bi-mortarboard-fill fs-5"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Total Alumni</span>
+                        <h3 class="fw-bold mb-0 mt-1" th:text="${#numbers.formatInteger(stats.totalAlumni, 1, 'COMMA')}">0</h3>
+                    </div>
+                    <div class="rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center" style="width: 46px; height: 46px;">
+                        <i class="bi bi-person-workspace fs-5"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Total Administrators</span>
+                        <h3 class="fw-bold mb-0 mt-1" th:text="${#numbers.formatInteger(stats.totalAdmins, 1, 'COMMA')}">0</h3>
+                    </div>
+                    <div class="rounded-circle bg-danger-subtle text-danger d-flex align-items-center justify-content-center" style="width: 46px; height: 46px;">
+                        <i class="bi bi-shield-fill-check fs-5"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Active Users</span>
+                        <h3 class="fw-bold text-success mb-0 mt-1" th:text="${#numbers.formatInteger(stats.activeUsers, 1, 'COMMA')}">0</h3>
+                    </div>
+                    <div class="rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center" style="width: 46px; height: 46px;">
+                        <i class="bi bi-person-check-fill fs-5"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Suspended Users</span>
+                        <h3 class="fw-bold text-danger mb-0 mt-1" th:text="${#numbers.formatInteger(stats.suspendedUsers, 1, 'COMMA')}">0</h3>
+                    </div>
+                    <div class="rounded-circle bg-danger-subtle text-danger d-flex align-items-center justify-content-center" style="width: 46px; height: 46px;">
+                        <i class="bi bi-person-slash fs-5"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Verified Alumni</span>
+                        <h3 class="fw-bold text-success mb-0 mt-1" th:text="${#numbers.formatInteger(stats.verifiedAlumni, 1, 'COMMA')}">0</h3>
+                    </div>
+                    <div class="rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center" style="width: 46px; height: 46px;">
+                        <i class="bi bi-patch-check-fill fs-5"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Unverified Alumni</span>
+                        <h3 class="fw-bold text-secondary mb-0 mt-1" th:text="${#numbers.formatInteger(stats.unverifiedAlumni, 1, 'COMMA')}">0</h3>
+                    </div>
+                    <div class="rounded-circle bg-secondary-subtle text-secondary d-flex align-items-center justify-content-center" style="width: 46px; height: 46px;">
+                        <i class="bi bi-person-exclamation fs-5"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Section 2: Verifications, Jobs, Events & Content -->
+    <h6 class="text-muted text-uppercase fw-bold small mb-3">Platform Activity &amp; Content</h6>
+    <div class="row g-3 mb-5">
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Pending Verifications</span>
+                        <h3 class="fw-bold text-warning mb-0 mt-1" th:text="${#numbers.formatInteger(stats.pendingVerifications, 1, 'COMMA')}">0</h3>
+                    </div>
+                    <div class="rounded-circle bg-warning-subtle text-warning d-flex align-items-center justify-content-center" style="width: 46px; height: 46px;">
+                        <i class="bi bi-clock-history fs-5"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Open Jobs</span>
+                        <h3 class="fw-bold text-success mb-0 mt-1" th:text="${#numbers.formatInteger(stats.openJobs, 1, 'COMMA')}">0</h3>
+                    </div>
+                    <div class="rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center" style="width: 46px; height: 46px;">
+                        <i class="bi bi-briefcase-fill fs-5"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Closed Jobs</span>
+                        <h3 class="fw-bold text-secondary mb-0 mt-1" th:text="${#numbers.formatInteger(stats.closedJobs, 1, 'COMMA')}">0</h3>
+                    </div>
+                    <div class="rounded-circle bg-secondary-subtle text-secondary d-flex align-items-center justify-content-center" style="width: 46px; height: 46px;">
+                        <i class="bi bi-lock-fill fs-5"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Job Applications</span>
+                        <h3 class="fw-bold text-primary mb-0 mt-1" th:text="${#numbers.formatInteger(stats.totalJobApplications, 1, 'COMMA')}">0</h3>
+                    </div>
+                    <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center" style="width: 46px; height: 46px;">
+                        <i class="bi bi-file-earmark-text-fill fs-5"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Total Events</span>
+                        <h3 class="fw-bold mb-0 mt-1" th:text="${#numbers.formatInteger(stats.totalEvents, 1, 'COMMA')}">0</h3>
+                    </div>
+                    <div class="rounded-circle bg-info-subtle text-info d-flex align-items-center justify-content-center" style="width: 46px; height: 46px;">
+                        <i class="bi bi-calendar-event-fill fs-5"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Event Registrations</span>
+                        <h3 class="fw-bold text-info mb-0 mt-1" th:text="${#numbers.formatInteger(stats.totalEventRegistrations, 1, 'COMMA')}">0</h3>
+                    </div>
+                    <div class="rounded-circle bg-info-subtle text-info d-flex align-items-center justify-content-center" style="width: 46px; height: 46px;">
+                        <i class="bi bi-calendar2-check-fill fs-5"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Published Announcements</span>
+                        <h3 class="fw-bold mb-0 mt-1" th:text="${#numbers.formatInteger(stats.publishedAnnouncements, 1, 'COMMA')}">0</h3>
+                    </div>
+                    <div class="rounded-circle bg-warning-subtle text-warning d-flex align-items-center justify-content-center" style="width: 46px; height: 46px;">
+                        <i class="bi bi-megaphone-fill fs-5"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Published Knowledge Posts</span>
+                        <h3 class="fw-bold mb-0 mt-1" th:text="${#numbers.formatInteger(stats.publishedKnowledgePosts, 1, 'COMMA')}">0</h3>
+                    </div>
+                    <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center" style="width: 46px; height: 46px;">
+                        <i class="bi bi-journal-richtext fs-5"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Section -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-bar-chart-line-fill text-primary me-2"></i>Alumni Analytics</h5>
+        <span id="analyticsStatusText" class="text-muted small">Loading analytics...</span>
+    </div>
+
+    <div id="analyticsLoading" class="text-center py-5 card border-0 shadow-sm rounded-4 mb-4">
+        <div class="spinner-border text-primary mx-auto mb-2" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="text-muted mb-0">Fetching department-wise alumni analytics...</p>
+    </div>
+
+    <div id="analyticsError" class="alert alert-danger d-none rounded-4 shadow-sm mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <span id="analyticsErrorMessage">Unable to load analytics data.</span>
+    </div>
+
+    <div id="analyticsEmpty" class="card border-0 shadow-sm rounded-4 p-5 text-center text-muted d-none mb-4">
+        <i class="bi bi-pie-chart fs-1 mb-2"></i>
+        <h5 class="fw-bold text-dark">No Alumni Data Available</h5>
+        <p class="mb-0">Department-wise charts will appear here once alumni profiles are registered.</p>
+    </div>
+
+    <div id="analyticsChartsContainer" class="row g-4 d-none">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <h6 class="fw-bold mb-3">Department-wise Alumni Distribution</h6>
+                <div style="position: relative; height: 320px;">
+                    <canvas id="departmentDistributionChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <h6 class="fw-bold mb-3">Verified vs Unverified Alumni</h6>
+                <div style="position: relative; height: 320px;">
+                    <canvas id="verificationDoughnutChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h6 class="fw-bold mb-3">Department-wise Verification Breakdown</h6>
+                <div style="position: relative; height: 340px;">
+                    <canvas id="departmentVerificationStackedChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:src="@{/js/admin-dashboard.js}"></script>
+</body>
+</html>

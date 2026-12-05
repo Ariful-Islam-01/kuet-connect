@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: header('Alumni Directory')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-people-fill text-primary me-2"></i>KUET Alumni Directory</h2>
+            <p class="text-muted mb-0">Discover and network with verified KUET graduates worldwide</p>
+        </div>
+        <div sec:authorize="hasRole('ALUMNI')">
+            <a th:href="@{/alumni/profile/edit}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil-square me-1"></i>Update Profile</a>
+        </div>
+    </div>
+
+    <!-- Search & Filter Card -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <form th:action="@{/alumni/directory}" method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted">Name</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-person"></i></span>
+                    <input type="text" name="name" th:value="${name}" class="form-control" placeholder="Search by name...">
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted">Department</label>
+                <select name="department" class="form-select">
+                    <option value="">All Departments</option>
+                    <option th:each="dept : ${departments}"
+                            th:value="${dept}"
+                            th:text="${dept}"
+                            th:selected="${selectedDepartment == dept}">CSE</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted">Graduation Year</label>
+                <input type="number" name="passingYear" th:value="${selectedPassingYear}" class="form-control" placeholder="e.g. 2021">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted">Company / Organization</label>
+                <input type="text" name="company" th:value="${selectedCompany}" class="form-control" placeholder="e.g. Google, Intel">
+            </div>
+
+            <div class="col-12 d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                <span class="text-muted small">
+                    Showing <strong th:text="${alumniList.size()}">0</strong> of <strong th:text="${totalElements}">0</strong> approved alumni
+                </span>
+                <div class="d-flex gap-2">
+                    <a th:href="@{/alumni/directory}" class="btn btn-outline-secondary btn-sm px-3">Reset</a>
+                    <button type="submit" class="btn btn-kuet btn-sm px-4"><i class="bi bi-search me-1"></i>Search & Filter</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Alumni Cards Grid -->
+    <div class="row g-4" th:if="${alumniList != null and !alumniList.empty}">
+        <div class="col-md-6 col-lg-4" th:each="alumni : ${alumniList}">
+            <div class="card h-100 border-0 shadow-sm rounded-4 hover-shadow position-relative">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center me-3" style="width: 54px; height: 54px; font-size: 1.5rem;">
+                            <i class="bi bi-person"></i>
+                        </div>
+                        <div>
+                            <h5 class="card-title fw-bold mb-0" th:text="${alumni.user.fullName}">Alumni Name</h5>
+                            <span class="badge bg-primary me-1" th:text="${alumni.user.department}">CSE</span>
+                            <span class="badge bg-secondary" th:if="${alumni.passingYear != null}" th:text="'Class of ' + ${alumni.passingYear}">2021</span>
+                            <span class="badge bg-success" th:if="${alumni.verified}"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <p class="mb-1 text-dark fw-semibold" th:if="${alumni.currentDesignation != null}">
+                            <i class="bi bi-briefcase me-2 text-secondary"></i>
+                            <span th:text="${alumni.currentDesignation}">Designation</span>
+                        </p>
+                        <p class="mb-1 text-muted small" th:if="${alumni.currentCompany != null}">
+                            <i class="bi bi-building me-2"></i>
+                            <span th:text="${alumni.currentCompany}">Company</span>
+                        </p>
+                        <p class="mb-1 text-muted small" th:if="${alumni.location != null}">
+                            <i class="bi bi-geo-alt me-2"></i>
+                            <span th:text="${alumni.location}">Location</span>
+                        </p>
+                    </div>
+
+                    <div class="pt-2 border-top d-flex justify-content-between align-items-center">
+                        <a th:href="@{/alumni/profile/view/{id}(id=${alumni.id})}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                            View Profile
+                        </a>
+                        <div class="d-flex gap-2">
+                            <a th:if="${alumni.linkedinUrl != null and !alumni.linkedinUrl.empty}" th:href="${alumni.linkedinUrl}" target="_blank" class="text-primary fs-5" title="LinkedIn"><i class="bi bi-linkedin"></i></a>
+                            <a th:if="${alumni.githubUrl != null and !alumni.githubUrl.empty}" th:href="${alumni.githubUrl}" target="_blank" class="text-dark fs-5" title="GitHub"><i class="bi bi-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="card border-0 shadow-sm rounded-4 p-5 text-center mt-3" th:if="${alumniList == null or alumniList.empty}">
+        <i class="bi bi-people display-4 text-muted mb-3"></i>
+        <h4 class="fw-bold">No Approved Alumni Found</h4>
+        <p class="text-muted">No alumni match the search criteria. Try removing filters or searching a different department.</p>
+        <div>
+            <a th:href="@{/alumni/directory}" class="btn btn-outline-secondary btn-sm">Clear All Filters</a>
+        </div>
+    </div>
+
+    <!-- Pagination Controls -->
+    <nav class="mt-4" th:if="${totalPages > 1}">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                <a class="page-link" th:href="@{/alumni/directory(page=${currentPage - 1}, name=${name}, department=${selectedDepartment}, passingYear=${selectedPassingYear}, company=${selectedCompany})}">
+                    <i class="bi bi-chevron-left"></i> Previous
+                </a>
+            </li>
+
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                th:classappend="${i == currentPage} ? 'active'">
+                <a class="page-link" th:text="${i + 1}"
+                   th:href="@{/alumni/directory(page=${i}, name=${name}, department=${selectedDepartment}, passingYear=${selectedPassingYear}, company=${selectedCompany})}">1</a>
+            </li>
+
+            <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                <a class="page-link" th:href="@{/alumni/directory(page=${currentPage + 1}, name=${name}, department=${selectedDepartment}, passingYear=${selectedPassingYear}, company=${selectedCompany})}">
+                    Next <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

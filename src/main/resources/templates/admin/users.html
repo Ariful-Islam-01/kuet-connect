@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: header('Admin User Management')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-people-fill text-primary me-2"></i>User Management</h2>
+            <p class="text-muted mb-0">Manage student, alumni, and administrator accounts across KUET Connect</p>
+        </div>
+        <a th:href="@{/admin/dashboard}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+        </a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-1"></i><span th:text="${successMessage}">Success</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle me-1"></i><span th:text="${errorMessage}">Error</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small fw-semibold text-uppercase">Total Users</span>
+                        <h3 class="fw-bold mb-0" th:text="${totalUsers}">0</h3>
+                    </div>
+                    <i class="bi bi-people fs-2 text-primary"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small fw-semibold text-uppercase">Active Users</span>
+                        <h3 class="fw-bold text-success mb-0" th:text="${activeUsers}">0</h3>
+                    </div>
+                    <i class="bi bi-person-check fs-2 text-success"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small fw-semibold text-uppercase">Suspended Users</span>
+                        <h3 class="fw-bold text-danger mb-0" th:text="${suspendedUsers}">0</h3>
+                    </div>
+                    <i class="bi bi-person-slash fs-2 text-danger"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search & Filter Form -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <form th:action="@{/admin/users}" method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold text-muted">Search</label>
+                <input type="text" name="keyword" th:value="${keyword}" class="form-control"
+                       placeholder="Name, email, or student ID...">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted">Role</label>
+                <select name="role" class="form-select">
+                    <option value="">All Roles</option>
+                    <option th:each="r : ${roles}"
+                            th:value="${r}"
+                            th:text="${r.name().replace('ROLE_', '')}"
+                            th:selected="${selectedRole == r}">STUDENT</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted">Account Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    <option th:each="st : ${statuses}"
+                            th:value="${st}"
+                            th:text="${st}"
+                            th:selected="${selectedStatus == st}">ACTIVE</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-kuet btn-sm px-3">Filter</button>
+                <a th:href="@{/admin/users}" class="btn btn-outline-secondary btn-sm px-3">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Users Table -->
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+        <div class="table-responsive" th:if="${users != null and !users.empty}">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Student ID</th>
+                        <th>Department</th>
+                        <th>Roles</th>
+                        <th>Status</th>
+                        <th>Enabled</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="u : ${users}">
+                        <td>
+                            <a th:href="@{/admin/users/{id}(id=${u.id})}" class="fw-bold text-decoration-none" th:text="${u.fullName}">Name</a>
+                            <span th:if="${u.id == currentAdminId}" class="badge bg-info text-dark ms-1">You</span>
+                        </td>
+                        <td th:text="${u.email}">user@kuet.ac.bd</td>
+                        <td th:text="${u.studentId != null and !u.studentId.isBlank() ? u.studentId : '-'}">2107001</td>
+                        <td th:text="${u.department}">CSE</td>
+                        <td>
+                            <span th:each="role : ${u.roles}"
+                                  class="badge me-1"
+                                  th:classappend="${role.name.name() == 'ROLE_ADMIN'} ? 'bg-danger' : (${role.name.name() == 'ROLE_ALUMNI'} ? 'bg-primary' : 'bg-secondary')"
+                                  th:text="${role.name.name().replace('ROLE_', '')}">ROLE</span>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${u.status.name() == 'ACTIVE'} ? 'bg-success' : (${u.status.name() == 'SUSPENDED'} ? 'bg-danger' : 'bg-warning text-dark')"
+                                  th:text="${u.status}">ACTIVE</span>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${u.enabled} ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'"
+                                  th:text="${u.enabled} ? 'Enabled' : 'Disabled'">Enabled</span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a th:href="@{/admin/users/{id}(id=${u.id})}" class="btn btn-sm btn-outline-info me-1">Details</a>
+
+                            <form th:action="@{/admin/users/{id}/toggle-enabled(id=${u.id})}" method="post" class="d-inline"
+                                  onsubmit="return confirm('Are you sure you want to change the enabled state of this account?');">
+                                <button type="submit"
+                                        class="btn btn-sm me-1"
+                                        th:classappend="${u.enabled} ? 'btn-outline-secondary' : 'btn-outline-success'"
+                                        th:disabled="${u.id == currentAdminId and u.enabled}"
+                                        th:text="${u.enabled} ? 'Disable' : 'Enable'">Disable</button>
+                            </form>
+
+                            <form th:if="${u.status.name() != 'SUSPENDED'}"
+                                  th:action="@{/admin/users/{id}/status(id=${u.id})}" method="post" class="d-inline"
+                                  onsubmit="return confirm('Suspend this user account?');">
+                                <input type="hidden" name="status" value="SUSPENDED"/>
+                                <button type="submit" class="btn btn-sm btn-outline-warning me-1"
+                                        th:disabled="${u.id == currentAdminId}">Suspend</button>
+                            </form>
+
+                            <form th:if="${u.status.name() == 'SUSPENDED'}"
+                                  th:action="@{/admin/users/{id}/status(id=${u.id})}" method="post" class="d-inline">
+                                <input type="hidden" name="status" value="ACTIVE"/>
+                                <button type="submit" class="btn btn-sm btn-outline-success me-1">Activate</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="text-center py-5 text-muted" th:if="${users == null or users.empty}">
+            <i class="bi bi-people fs-1 mb-2"></i>
+            <h5 class="fw-bold text-dark">No Users Found</h5>
+            <p class="mb-0">Try adjusting your search or filter criteria.</p>
+        </div>
+
+        <nav class="mt-4" th:if="${totalPages != null and totalPages > 1}">
+            <ul class="pagination justify-content-center mb-0">
+                <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                    <a class="page-link" th:href="@{/admin/users(keyword=${keyword},role=${selectedRole},status=${selectedStatus},page=${currentPage - 1})}">Previous</a>
+                </li>
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                    th:classappend="${i == currentPage} ? 'active'">
+                    <a class="page-link" th:text="${i + 1}" th:href="@{/admin/users(keyword=${keyword},role=${selectedRole},status=${selectedStatus},page=${i})}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                    <a class="page-link" th:href="@{/admin/users(keyword=${keyword},role=${selectedRole},status=${selectedStatus},page=${currentPage + 1})}">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

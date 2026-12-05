@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: header(${announcement.title})}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container py-4">
+    <div class="mb-3">
+        <a th:href="@{/announcements}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Announcements</a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+        <div class="mb-2">
+            <span th:if="${announcement.pinned}" class="badge bg-warning text-dark me-2"><i class="bi bi-pin-angle-fill me-1"></i>Pinned</span>
+            <span class="badge" th:classappend="${announcement.status.name() == 'PUBLISHED' ? 'bg-success' : 'bg-secondary'}" th:text="${announcement.status.displayName}">Published</span>
+        </div>
+        <h2 class="fw-bold mb-1" th:text="${announcement.title}">Title</h2>
+        <p class="text-muted small mb-3">
+            Posted by <strong th:text="${announcement.createdByName}">Admin</strong>
+            <span th:if="${announcement.publishedAt != null}" th:text="' • ' + ${#temporals.format(announcement.publishedAt, 'dd MMM yyyy, HH:mm')}"></span>
+        </p>
+        <hr>
+        <div style="white-space: pre-line;" th:text="${announcement.content}">Content</div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

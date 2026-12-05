@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: header('Career Knowledge Hub')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-journal-richtext text-primary me-2"></i>Career Knowledge Hub</h2>
+            <p class="text-muted mb-0">Insights, interview guides, and career advice from KUET alumni</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a sec:authorize="hasAnyRole('ALUMNI', 'ADMIN')" th:href="@{/knowledge/my-posts}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-journal-text me-1"></i>My Posts
+            </a>
+            <a th:if="${canAuthorPost}" th:href="@{/knowledge/new}" class="btn btn-kuet btn-sm">
+                <i class="bi bi-plus-circle me-1"></i>Write Article
+            </a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <form th:action="@{/knowledge}" method="get" class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold text-muted">Search Articles</label>
+                <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Topic, keyword, title...">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold text-muted">Category</label>
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat.displayName}" th:selected="${selectedCategory == cat}">Category</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-kuet w-100"><i class="bi bi-search me-1"></i>Filter</button>
+            </div>
+        </form>
+    </div>
+
+    <div th:if="${posts == null or posts.empty}" class="card border-0 shadow-sm rounded-4 p-5 text-center">
+        <i class="bi bi-journal-x fs-1 text-muted mb-3"></i>
+        <h5 class="fw-bold">No published articles found</h5>
+        <p class="text-muted mb-0">Try a different keyword or category.</p>
+    </div>
+
+    <div class="row g-4" th:if="${posts != null and !posts.empty}">
+        <div class="col-md-4" th:each="post : ${posts}">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 d-flex flex-column">
+                <div class="mb-2">
+                    <span class="badge bg-info-subtle text-info" th:text="${post.categoryDisplay}">Category</span>
+                </div>
+                <h5 class="fw-bold mb-2" th:text="${post.title}">Post Title</h5>
+                <p class="text-muted small mb-3" th:text="${post.summary != null ? post.summary : #strings.abbreviate(post.content, 120)}">Summary</p>
+                <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+                    <small class="text-muted" th:text="'By ' + ${post.authorName}">Author</small>
+                    <a th:href="@{/knowledge/{id}(id=${post.id})}" class="btn btn-outline-primary btn-sm rounded-pill">Read More</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <nav th:if="${totalPages > 1}" class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                <a class="page-link" th:href="@{/knowledge(keyword=${keyword}, category=${selectedCategory}, page=${currentPage - 1})}">Previous</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}" th:classappend="${i == currentPage} ? 'active'">
+                <a class="page-link" th:href="@{/knowledge(keyword=${keyword}, category=${selectedCategory}, page=${i})}" th:text="${i + 1}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                <a class="page-link" th:href="@{/knowledge(keyword=${keyword}, category=${selectedCategory}, page=${currentPage + 1})}">Next</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

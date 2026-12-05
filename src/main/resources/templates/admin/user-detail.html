@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: header('User Details')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-person-badge text-primary me-2"></i>User Account Details</h2>
+            <p class="text-muted mb-0">Inspect account metadata, roles, and administrative controls</p>
+        </div>
+        <a th:href="@{/admin/users}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Back to Users
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+        <div class="row g-4">
+            <div class="col-md-6">
+                <h5 class="fw-bold mb-3" th:text="${targetUser.fullName}">User Name</h5>
+                <p class="mb-2"><strong>Email:</strong> <span th:text="${targetUser.email}">email</span></p>
+                <p class="mb-2"><strong>Student ID:</strong> <span th:text="${targetUser.studentId != null ? targetUser.studentId : 'N/A'}">N/A</span></p>
+                <p class="mb-2"><strong>Department:</strong> <span th:text="${targetUser.department}">CSE</span></p>
+                <p class="mb-2"><strong>Joined:</strong> <span th:text="${targetUser.createdAt != null ? #temporals.format(targetUser.createdAt, 'dd MMM yyyy HH:mm') : 'N/A'}">Date</span></p>
+            </div>
+            <div class="col-md-6">
+                <p class="mb-2">
+                    <strong>Status:</strong>
+                    <span class="badge"
+                          th:classappend="${targetUser.status.name() == 'ACTIVE'} ? 'bg-success' : 'bg-danger'"
+                          th:text="${targetUser.status}">ACTIVE</span>
+                </p>
+                <p class="mb-2">
+                    <strong>Account Enabled:</strong>
+                    <span class="badge"
+                          th:classappend="${targetUser.enabled} ? 'bg-success' : 'bg-secondary'"
+                          th:text="${targetUser.enabled} ? 'Yes' : 'No'">Yes</span>
+                </p>
+                <p class="mb-3">
+                    <strong>Roles:</strong>
+                    <span th:each="role : ${targetUser.roles}"
+                          class="badge bg-primary me-1"
+                          th:text="${role.name.name().replace('ROLE_', '')}">ROLE</span>
+                </p>
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <form th:action="@{/admin/users/{id}/toggle-enabled(id=${targetUser.id})}" method="post"
+                          onsubmit="return confirm('Change enabled state for this account?');">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                th:disabled="${targetUser.id == currentAdminId and targetUser.enabled}"
+                                th:text="${targetUser.enabled} ? 'Disable Account' : 'Enable Account'">Toggle Enabled</button>
+                    </form>
+
+                    <form th:if="${targetUser.status.name() != 'SUSPENDED'}"
+                          th:action="@{/admin/users/{id}/status(id=${targetUser.id})}" method="post"
+                          onsubmit="return confirm('Suspend this user account?');">
+                        <input type="hidden" name="status" value="SUSPENDED"/>
+                        <button type="submit" class="btn btn-sm btn-outline-warning"
+                                th:disabled="${targetUser.id == currentAdminId}">Suspend Account</button>
+                    </form>
+
+                    <form th:if="${targetUser.status.name() == 'SUSPENDED'}"
+                          th:action="@{/admin/users/{id}/status(id=${targetUser.id})}" method="post">
+                        <input type="hidden" name="status" value="ACTIVE"/>
+                        <button type="submit" class="btn btn-sm btn-outline-success">Activate Account</button>
+                    </form>
+
+                    <form th:action="@{/admin/users/{id}/toggle-admin(id=${targetUser.id})}" method="post"
+                          onsubmit="return confirm('Are you sure you want to modify ROLE_ADMIN for this user?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                                th:disabled="${targetUser.id == currentAdminId}">Toggle Admin Role</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

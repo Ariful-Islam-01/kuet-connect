@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: header('Manage Events')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-calendar-event-fill text-danger me-2"></i>Admin Event Management</h2>
+            <p class="text-muted mb-0">Review, moderate, cancel, or remove platform events</p>
+        </div>
+        <a th:href="@{/admin/dashboard}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}">Success</div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}">Error</div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+        <div th:if="${events == null or events.empty}" class="text-center py-4 text-muted">No events found.</div>
+        <div class="table-responsive" th:if="${events != null and !events.empty}">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Title</th>
+                        <th>Organizer</th>
+                        <th>Date</th>
+                        <th>Capacity</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="ev : ${events}">
+                        <td><a th:href="@{/events/{id}(id=${ev.id})}" class="fw-bold text-decoration-none" th:text="${ev.title}">Title</a></td>
+                        <td th:text="${ev.createdByName}">Organizer</td>
+                        <td th:text="${#temporals.format(ev.eventDate, 'dd MMM yyyy, HH:mm')}">Date</td>
+                        <td th:text="${ev.registeredCount} + ' / ' + ${ev.maxCapacity}">0 / 50</td>
+                        <td><span class="badge bg-primary" th:text="${ev.status.displayName}">Upcoming</span></td>
+                        <td class="text-end">
+                            <form th:if="${ev.status.name() == 'UPCOMING'}" th:action="@{/admin/events/{id}/cancel(id=${ev.id})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-warning">Cancel</button>
+                            </form>
+                            <form th:action="@{/admin/events/{id}/delete(id=${ev.id})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

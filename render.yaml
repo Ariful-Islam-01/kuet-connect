@@ -1,0 +1,59 @@
+# Render Blueprint for KUET Connect
+# Deploy from the main branch using the production Docker image and Spring 'prod' profile.
+# Note: Free Render web services have an ephemeral filesystem. For persistent resume uploads
+# (/app/uploads/resumes) across deploys, upgrade to a paid plan and attach a persistent disk.
+
+databases:
+  - name: kuet-connect-db
+    databaseName: kuet_connect
+    user: kuet_connect_user
+    plan: free
+
+services:
+  - type: web
+    name: kuet-connect
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    branch: main
+    autoDeploy: true
+    plan: free
+    healthCheckPath: /login
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: PORT
+        value: 8081
+      # Set in Render Dashboard to: jdbc:postgresql://<internal-db-host>:5432/kuet_connect
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: kuet-connect-db
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: kuet-connect-db
+          property: password
+      # Set to 'update' on initial schema creation if empty, then switch back to 'validate'
+      - key: JPA_DDL_AUTO
+        value: validate
+      - key: APP_UPLOAD_RESUME_DIR
+        value: /app/uploads/resumes
+      # Email / SMTP settings (keep secrets in Render Dashboard environment settings)
+      - key: APP_NOTIFICATION_EMAIL_ENABLED
+        value: "false"
+      - key: APP_NOTIFICATION_EMAIL_FROM
+        sync: false
+      - key: MAIL_HOST
+        sync: false
+      - key: MAIL_PORT
+        value: "587"
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_SMTP_AUTH
+        value: "true"
+      - key: MAIL_STARTTLS
+        value: "true"
+
