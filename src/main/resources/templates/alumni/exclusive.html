@@ -1,26 +1,79 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: header('Exclusive Alumni Portal')}"></head>
-<body class="d-flex flex-column min-vh-100 bg-light">
+<body class="d-flex flex-column min-vh-100">
 
 <div th:replace="~{fragments/layout :: navbar}"></div>
 
 <div class="container py-5">
-    <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
-        <div class="text-success mb-3">
-            <i class="bi bi-patch-check-fill fs-1" style="font-size: 3.5rem;"></i>
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 mb-4 kuet-portal-banner">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center">
+                <div class="rounded-circle bg-white text-primary d-flex align-items-center justify-content-center me-3 shadow-sm" style="width: 64px; height: 64px; font-size: 1.8rem;">
+                    <i class="bi bi-patch-check-fill"></i>
+                </div>
+                <div>
+                    <span class="badge bg-white text-primary mb-1">Verified KUET Alumni</span>
+                    <h2 class="fw-bold mb-1">Verified Alumni Network</h2>
+                    <p class="mb-0 opacity-75">
+                        Welcome back, <span class="fw-semibold text-white" th:text="${user.fullName}">Alumni</span>! You have full access to all alumni features.
+                    </p>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <a th:href="@{/jobs/new}" class="btn btn-light text-primary fw-semibold btn-sm px-3">
+                    <i class="bi bi-plus-circle me-1"></i>Post a Job
+                </a>
+                <a th:href="@{/events/new}" class="btn btn-outline-light btn-sm px-3">
+                    <i class="bi bi-calendar-plus me-1"></i>Create Event
+                </a>
+            </div>
         </div>
-        <h2 class="fw-bold">Verified Alumni Network</h2>
-        <p class="text-muted lead">
-            Welcome to the official verified KUET Alumni community, <span th:text="${user.fullName}">Alumni</span>!
-        </p>
-        <p class="text-secondary col-md-8 mx-auto">
-            Your credentials have been verified by university administration. You now have unrestricted access to alumni networking, mentorship initiatives, and directory features.
-        </p>
+    </div>
 
-        <div class="mt-4">
-            <a th:href="@{/alumni/profile/edit}" class="btn btn-kuet px-4 py-2 me-2">Update Directory Profile</a>
-            <a th:href="@{/alumni/directory}" class="btn btn-outline-primary px-4 py-2">Explore Alumni Directory</a>
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 kuet-card-hover">
+                <h5 class="fw-bold text-primary mb-2"><i class="bi bi-briefcase-fill me-2"></i>Jobs &amp; Hiring</h5>
+                <p class="text-muted small flex-grow-1">Post openings, review student applications, and download resumes.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/jobs/new}" class="btn btn-kuet btn-sm rounded-pill">Post Job</a>
+                    <a th:href="@{/jobs/my-posts}" class="btn btn-outline-primary btn-sm rounded-pill">My Posts</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 kuet-card-hover">
+                <h5 class="fw-bold text-primary mb-2"><i class="bi bi-calendar-event-fill me-2"></i>Alumni Events</h5>
+                <p class="text-muted small flex-grow-1">Organize workshops, talks, and alumni meetups for the KUET community.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/events/new}" class="btn btn-kuet btn-sm rounded-pill">Create Event</a>
+                    <a th:href="@{/events/my-events}" class="btn btn-outline-primary btn-sm rounded-pill">My Events</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 kuet-card-hover">
+                <h5 class="fw-bold text-primary mb-2"><i class="bi bi-journal-richtext me-2"></i>Knowledge Hub</h5>
+                <p class="text-muted small flex-grow-1">Share career advice, interview guides, and industry insights.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/knowledge/new}" class="btn btn-kuet btn-sm rounded-pill">Write Post</a>
+                    <a th:href="@{/knowledge/my-posts}" class="btn btn-outline-primary btn-sm rounded-pill">My Posts</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 kuet-card-hover">
+                <h5 class="fw-bold text-primary mb-2"><i class="bi bi-person-vcard-fill me-2"></i>Directory Profile</h5>
+                <p class="text-muted small flex-grow-1">Keep your professional profile updated in the KUET Alumni Directory.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/alumni/profile/edit}" class="btn btn-kuet btn-sm rounded-pill">Edit Profile</a>
+                    <a th:href="@{/alumni/directory}" class="btn btn-outline-primary btn-sm rounded-pill">Directory</a>
+                </div>
+            </div>
         </div>
     </div>
 </div>
